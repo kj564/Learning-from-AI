@@ -3,7 +3,7 @@
  */
 
 import { NextRequest } from 'next/server';
-import { ensureDevUser, setDevUserCookie, successWithPagination, error, notFound, cursorPaginationMeta } from '@/lib/learning';
+import { ensureDevUser, setDevUserCookie, success, successWithPagination, error, notFound, cursorPaginationMeta } from '@/lib/learning';
 import { db } from '@/lib/db';
 import { generateQuiz } from '@/lib/study-generator';
 

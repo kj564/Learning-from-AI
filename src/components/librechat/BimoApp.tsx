@@ -173,7 +173,7 @@ function AiAside({ noteId, subtitle, messages, input, setInput, streaming, onSen
   useEffect(() => { scrollRef.current?.scrollTo(0, scrollRef.current.scrollHeight); }, [messages]);
   const hasMessages = messages.length > 0;
   return (
-    <aside className="relative min-h-0 flex-col overflow-hidden bg-surface hidden lg:flex lg:h-full lg:flex-none" style={{ ['--chat-w' as any]: '380px', width: 'var(--chat-w)' }}>
+    <aside className="relative min-h-0 flex-col overflow-hidden bg-surface hidden lg:flex lg:h-full lg:flex-none border-l-2 border-border" style={{ ['--chat-w' as any]: '380px', width: 'var(--chat-w)' }}>
       <div className="group absolute inset-y-0 left-0 z-20 hidden w-2 cursor-col-resize lg:block" aria-hidden="true">
         <div className="absolute left-0 top-1/2 h-10 w-1 -translate-y-1/2 rounded-full bg-border transition-colors group-hover:bg-primary" />
       </div>
@@ -181,10 +181,10 @@ function AiAside({ noteId, subtitle, messages, input, setInput, streaming, onSen
         <div className="flex min-w-0 flex-1 items-center gap-1.5">
           <button type="button" className="flex min-w-0 max-w-full items-center gap-1.5 rounded-lg px-2 py-1 text-left transition-colors hover:bg-surface-secondary">
             <span className="truncate font-heading text-[15px] font-bold text-text-primary">Percakapan Baru</span>
-            <ChevronDown size={16} className="flex-none text-text-muted" />
+            <svg font-size="20" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="inline-block size-4 flex-none text-text-muted"><path d="M15.85 7.65c.2.2.2.5 0 .7l-5.46 5.49a.55.55 0 0 1-.78 0L4.15 8.35a.5.5 0 1 1 .7-.7L10 12.8l5.15-5.16c.2-.2.5-.2.7 0Z" /></svg>
           </button>
           <button type="button" aria-label="New Chat" title="New Chat" className="grid size-8 flex-none place-items-center rounded-lg text-text-secondary transition-colors hover:bg-surface-secondary hover:text-text-primary">
-            <Plus size={18} className="shrink-0" />
+            <svg font-size="20" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="inline-block size-[18px] shrink-0"><path d="M10 2.5c.28 0 .5.22.5.5v6.5H17a.5.5 0 0 1 0 1h-6.5V17a.5.5 0 0 1-1 0v-6.5H3a.5.5 0 0 1 0-1h6.5V3c0-.28.22-.5.5-.5Z" /></svg>
           </button>
         </div>
       </header>
@@ -209,10 +209,32 @@ function AiAside({ noteId, subtitle, messages, input, setInput, streaming, onSen
             <p className="mt-2 text-sm leading-relaxed text-text-secondary">{subtitle}</p>
           </div>
           {children}
+          {/* Composer floats in the centered stack when empty (1:1 capture) */}
+          <div className="w-full max-sm:order-1 max-w-[440px]">
+            <div className="composer-shell grid min-h-[56px] grid-cols-[1fr_auto] items-center gap-x-1.5 rounded-full bg-surface-tertiary py-0 pl-6 pr-2 transition-[border-radius] [&.is-tall]:items-end [&.is-tall]:gap-y-2.5 [&.is-tall]:rounded-[28px] [&.is-tall]:pb-2.5 [&.is-tall]:pt-4">
+              <textarea
+                rows={1}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); onSend(); } }}
+                placeholder={'Ask anything about this material\u2026'}
+                aria-label={'Ask anything about this material\u2026'}
+                className="col-start-1 row-start-1 m-0 mr-2 min-w-0 resize-none overflow-y-hidden overscroll-contain border-0 bg-transparent p-0 text-[15px] leading-6 text-text-primary outline-none placeholder:overflow-hidden placeholder:text-ellipsis placeholder:whitespace-nowrap placeholder:text-text-muted"
+              />
+              <span className="col-start-2 row-start-1 flex items-center gap-1.5 justify-self-end">
+                <button type="button" aria-label="Voice input" title="Voice input" className="grid size-10 flex-none place-items-center rounded-full transition-colors disabled:opacity-40 text-text-secondary hover:bg-surface-secondary hover:text-text-primary">
+                  <Mic size={18} className="shrink-0" />
+                </button>
+                <button type="button" onClick={onSend} disabled={streaming || !input.trim()} aria-label="Send" className="grid size-10 flex-none place-items-center rounded-full bg-primary text-text-inverse transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:bg-surface-tertiary disabled:text-text-muted">
+                  <ArrowUp size={18} className="shrink-0" />
+                </button>
+              </span>
+            </div>
+          </div>
         </div>
       )}
-      {/* Composer — w-full max-w-[440px], composer-shell with mic + send */}
-      <div className={`w-full max-sm:order-1 max-w-[440px] self-center ${hasMessages ? 'mb-4 justify-self-center' : ''}`} style={hasMessages ? { margin: '0 auto 16px' } : undefined}>
+      {hasMessages && (
+      <div className="w-full max-sm:order-1 max-w-[440px]" style={{ margin: '0 auto 16px' }}>
         <div className="composer-shell grid min-h-[56px] grid-cols-[1fr_auto] items-center gap-x-1.5 rounded-full bg-surface-tertiary py-0 pl-6 pr-2 transition-[border-radius] [&.is-tall]:items-end [&.is-tall]:gap-y-2.5 [&.is-tall]:rounded-[28px] [&.is-tall]:pb-2.5 [&.is-tall]:pt-4">
           <textarea
             rows={1}
@@ -233,6 +255,7 @@ function AiAside({ noteId, subtitle, messages, input, setInput, streaming, onSen
           </span>
         </div>
       </div>
+      )}
     </aside>
   );
 }
@@ -293,6 +316,16 @@ const SIDEBAR_ICON_PATHS: Record<string, string> = {
 };
 function PelajarinSidebarIcon({ id, size = 26 }: { id: string; size?: number }) {
   const path = SIDEBAR_ICON_PATHS[id];
+  // Podcast uses the sprite icon (i-headphone, 24x24 stroke) in pelajarin rail
+  if (id === 'podcast') {
+    return (
+      <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M4 14v-2a8 8 0 0 1 16 0v2" />
+        <rect x="3" y="13" width="4" height="7" rx="2" />
+        <rect x="17" y="13" width="4" height="7" rx="2" />
+      </svg>
+    );
+  }
   return (
     <svg font-size="20" width={size} height={size} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="inline-block shrink-0" xmlns="http://www.w3.org/2000/svg">
       {path ? <path d={path} fill="currentColor" /> : null}
@@ -377,16 +410,16 @@ export function BimoApp() {
           <span className="font-heading text-xl font-bold leading-none tracking-tight text-text-primary max-sm:hidden">bimo.ai</span>
         </a>
         <button type="button" title="Classic" aria-label="Classic" className="group inline-flex h-8 flex-none items-center rounded-full border border-border px-1.5 font-body text-xs font-semibold text-text-secondary transition-colors hover:border-text-secondary hover:text-text-primary">
-          <History size={18} className="shrink-0" />
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" className="shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5" /><path d="M4 4v5h5M12 8v4.5l3 2" /></svg>
           <span className="grid grid-cols-[0fr] transition-[grid-template-columns] duration-200 ease-out group-hover:grid-cols-[1fr]"><span className="min-w-0 overflow-hidden whitespace-nowrap"><span className="block pl-1.5 pr-1">Classic</span></span></span>
         </button>
         <span className="h-6 w-px flex-none bg-border max-sm:hidden" />
         <nav className="flex min-w-0 items-center gap-2 overflow-hidden whitespace-nowrap text-sm font-medium" aria-label="Breadcrumb">
           {view === 'dashboard' ? (
-            <a aria-current="page" className="inline-flex flex-none items-center gap-1.5 font-semibold text-text-primary active" href="#" onClick={(e) => e.preventDefault()}><Home size={18} className="shrink-0" />Home</a>
+            <a aria-current="page" className="inline-flex flex-none items-center gap-1.5 font-semibold text-text-primary active" href="#" onClick={(e) => e.preventDefault()}><svg font-size="14" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="inline-block size-[18px] shrink-0"><path d="M9 2.39a1.5 1.5 0 0 1 2 0l5.5 4.94c.32.28.5.69.5 1.12v7.05c0 .83-.67 1.5-1.5 1.5H13a1.5 1.5 0 0 1-1.5-1.5V12a.5.5 0 0 0-.5-.5H9a.5.5 0 0 0-.5.5v3.5c0 .83-.67 1.5-1.5 1.5H4.5A1.5 1.5 0 0 1 3 15.5V8.45c0-.43.18-.84.5-1.12L9 2.39Zm1.33.74a.5.5 0 0 0-.66 0l-5.5 4.94a.5.5 0 0 0-.17.38v7.05c0 .28.22.5.5.5H7a.5.5 0 0 0 .5-.5V12c0-.83.67-1.5 1.5-1.5h2c.83 0 1.5.67 1.5 1.5v3.5c0 .28.22.5.5.5h2.5a.5.5 0 0 0 .5-.5V8.45a.5.5 0 0 0-.17-.38l-5.5-4.94Z" /></svg>Home</a>
           ) : (
             <>
-              <a className="inline-flex flex-none items-center gap-1.5 text-text-secondary hover:text-text-primary" href="#" onClick={(e) => { e.preventDefault(); setView('dashboard'); setActiveNote(null); }}><Home size={18} className="shrink-0" />Home</a>
+              <a className="inline-flex flex-none items-center gap-1.5 text-text-secondary hover:text-text-primary" href="#" onClick={(e) => { e.preventDefault(); setView('dashboard'); setActiveNote(null); }}><svg font-size="14" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="inline-block size-[18px] shrink-0"><path d="M9 2.39a1.5 1.5 0 0 1 2 0l5.5 4.94c.32.28.5.69.5 1.12v7.05c0 .83-.67 1.5-1.5 1.5H13a1.5 1.5 0 0 1-1.5-1.5V12a.5.5 0 0 0-.5-.5H9a.5.5 0 0 0-.5.5v3.5c0 .83-.67 1.5-1.5 1.5H4.5A1.5 1.5 0 0 1 3 15.5V8.45c0-.43.18-.84.5-1.12L9 2.39Zm1.33.74a.5.5 0 0 0-.66 0l-5.5 4.94a.5.5 0 0 0-.17.38v7.05c0 .28.22.5.5.5H7a.5.5 0 0 0 .5-.5V12c0-.83.67-1.5 1.5-1.5h2c.83 0 1.5.67 1.5 1.5v3.5c0 .28.22.5.5.5h2.5a.5.5 0 0 0 .5-.5V8.45a.5.5 0 0 0-.17-.38l-5.5-4.94Z" /></svg>Home</a>
               <span className="text-text-muted">›</span>
               <a className="max-w-[40vw] truncate text-text-secondary hover:text-text-primary lg:max-w-[28vw]" href="#" onClick={(e) => { e.preventDefault(); setView('dashboard'); setActiveNote(null); }}>{activeNote?.title}</a>
               <span className="text-text-muted">›</span>
@@ -396,21 +429,21 @@ export function BimoApp() {
         </nav>
         <span className="flex-1" />
         <a title="Become a Creator" aria-label="Become a Creator" className="relative inline-flex h-9 flex-none items-center justify-center gap-2 overflow-hidden rounded-full px-4 font-body text-sm font-semibold text-text-inverse transition-[box-shadow,transform,background-color] active:translate-y-0.5 max-sm:px-3 bg-[linear-gradient(90deg,var(--color-pill-affiliate-from),var(--color-pill-affiliate-to))] shadow-[0_4px_0_var(--color-pill-affiliate-shadow)] hover:brightness-105 active:shadow-[0_2px_0_var(--color-pill-affiliate-shadow)]" href="#" onClick={(e) => e.preventDefault()}>
-          <Star size={18} className="shrink-0" />
+          <svg font-size="14" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="inline-block size-[18px] shrink-0"><path d="M9.1 2.9a1 1 0 0 1 1.8 0l1.93 3.91 4.31.63a1 1 0 0 1 .56 1.7l-3.12 3.05.73 4.3a1 1 0 0 1-1.45 1.05L10 15.51l-3.86 2.03a1 1 0 0 1-1.45-1.05l.74-4.3L2.3 9.14a1 1 0 0 1 .56-1.7l4.31-.63L9.1 2.9Z" /></svg>
           <span className="grid text-center whitespace-nowrap max-sm:hidden"><span className="col-start-1 row-start-1 invisible">Affiliate</span><span className="col-start-1 row-start-1">Become a Creator</span></span>
         </a>
         <a title="Streak ends at midnight" className="relative inline-flex h-9 flex-none items-center gap-2 rounded-full px-4 font-body text-sm font-semibold transition-[box-shadow,transform] active:translate-y-0.5 bg-[linear-gradient(90deg,var(--color-pill-streak-from),var(--color-pill-streak-to))] text-text-inverse shadow-[0_4px_0_var(--color-pill-streak-shadow)] active:shadow-[0_2px_0_var(--color-pill-streak-shadow)] max-md:hidden" href="#" onClick={(e) => { e.preventDefault(); setHubOpen(true); }}>
-          <Flame size={18} className="shrink-0 motion-safe:animate-pulse" />
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" className="shrink-0 motion-safe:animate-pulse" fill="currentColor" stroke="none" strokeLinecap="round" strokeLinejoin="round"><path d="M13.5 2.5c.4 2.6 2 4.3 3.6 6 1.4 1.5 2.4 3.2 2.4 5.5A7.5 7.5 0 0 1 4.5 14c0-2.6 1.2-4.4 2.6-5.6.2 1.6.9 2.8 2 3.4-.2-3.6 1.6-6.9 4.4-9.3z" /></svg>
           <span>Streak</span>
           <span className="font-bold">{gamification?.streak?.current ?? 0}</span>
         </a>
         <a title="Level" className="relative inline-flex h-9 flex-none items-center justify-center gap-2 overflow-hidden rounded-full px-4 font-body text-sm font-semibold text-text-inverse transition-[box-shadow,transform,background-color] active:translate-y-0.5 max-sm:px-3 bg-[linear-gradient(90deg,var(--color-pill-level-from),var(--color-pill-level-to))] shadow-[0_4px_0_var(--color-pill-level-shadow)] active:shadow-[0_2px_0_var(--color-pill-level-shadow)] max-md:hidden" href="#" onClick={(e) => { e.preventDefault(); setHubOpen(true); }}>
-          <Trophy size={18} className="shrink-0" />
+          <svg font-size="14" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="inline-block size-[18px] shrink-0"><path d="M5.5 4c0-1.1.9-2 2-2h5a2 2 0 0 1 2 2h1c.82 0 1.5.67 1.5 1.5V7a3 3 0 0 1-2.6 2.97 4.5 4.5 0 0 1-3.9 3.5v1.5h2a2 2 0 0 1 2 2v.5a.5.5 0 0 1-.5.5H6a.5.5 0 0 1-.5-.5v-.5c0-1.1.9-2 2-2h2v-1.5a4.5 4.5 0 0 1-3.9-3.5A3 3 0 0 1 3 7V5.5C3 4.67 3.67 4 4.5 4h1Zm9 4.94A2 2 0 0 0 16 7V5.5a.5.5 0 0 0-.5-.5h-1v3.94ZM5.5 5h-1a.5.5 0 0 0-.5.5V7a2 2 0 0 0 1.5 1.93V5Z" /></svg>
           <span>Level</span>
           <span className="font-bold">{gamification?.level ?? 1}</span>
         </a>
         <button onClick={() => setPricingOpen(true)} className="relative inline-flex h-9 flex-none items-center justify-center gap-2 overflow-hidden rounded-full px-4 font-body text-sm font-semibold text-text-inverse transition-[box-shadow,transform,background-color] active:translate-y-0.5 max-sm:px-3 bg-[linear-gradient(135deg,var(--color-primary)_0%,color-mix(in_srgb,var(--color-primary)_55%,var(--color-warning))_100%)] shadow-[0_4px_0_var(--color-primary-dark)] active:shadow-[0_2px_0_var(--color-primary-dark)]">
-          <Sparkles size={18} className="relative z-10 shrink-0" />
+          <svg font-size="14" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="inline-block size-[18px] shrink-0 relative z-10"><path d="M8.74 5.31 6.6 8.05a.5.5 0 0 1-.62.14L3.86 7.12a1.5 1.5 0 1 0-1.67.85L3.9 16c.12.58.63.99 1.22.99h9.78c.6 0 1.1-.41 1.22-1l1.7-8.03a1.5 1.5 0 1 0-1.67-.85L14 8.2a.5.5 0 0 1-.62-.14L11.26 5.3a1.5 1.5 0 1 0-2.53 0ZM10 14a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z" /></svg>
           <span className="relative z-10 max-sm:hidden">Upgrade</span>
         </button>
         <div className="relative flex-none">
@@ -469,7 +502,7 @@ function DashboardSidebar() {
 // === Note detail sidebar (9 tabs — captured) ===
 function NoteSidebar({ activeTab, onTabChange }: { activeTab: string; onTabChange: (t: string) => void }) {
   return (
-    <aside className="sticky top-16 z-40 hidden flex-col self-start border-r border-border bg-surface sm:flex" style={{ width: 'var(--sidebar-w, 96px)', height: 'calc(100vh - 4rem)' }}>
+    <aside className="sticky top-16 z-40 hidden h-[calc(100vh-4rem)] w-24 flex-none flex-col self-start bg-surface px-2 py-5 lg:flex">
       {/* COPY PASTE 1:1 from pelajarin.ai — nav with 9 tab buttons */}
       <nav className="flex min-h-0 flex-1 flex-col justify-center-safe gap-3 overflow-y-auto overflow-x-hidden [&::-webkit-scrollbar]:w-0 pb-24" aria-label="Main navigation">
         {TABS.map(tab => (
@@ -546,7 +579,7 @@ function BimoDashboard({ notes, usage, onNoteClick, onNoteCreated }: { notes: No
   const filters = ['All', 'Documents', 'Slides', 'Audio', 'YouTube'];
 
   return (
-    <main className="mx-auto w-full flex-1 px-[clamp(24px,4vw,56px)] pb-20 pt-8 max-lg:px-5 max-lg:pb-[72px]">
+    <main className="mx-auto w-full max-w-[1360px] flex-1 px-[clamp(24px,4vw,56px)] pb-20 pt-8 max-lg:px-5 max-lg:pb-[72px]">
       <input ref={fileInputRef} type="file" onChange={handleUpload} className="hidden" accept=".pdf,.docx,.doc,.pptx,.ppt,.xlsx,.xls,.txt,.md,.jpg,.png,.webp,.heic,.heif,.mp3,.wav,.weba,.m4a,.ogg,.mp4,.webm,.mov,.avi,.mkv,.jpeg,.markdown,.mpeg,.mpga" multiple />
       {/* Hero — COPY PASTE 1:1 from pelajarin.ai dashboard.html */}
       <section className="mb-7 mt-[clamp(24px,6vh,64px)] flex items-center justify-center gap-2 text-left max-sm:flex-col max-sm:gap-0 max-sm:text-center">
@@ -761,7 +794,7 @@ function BelajarTab({ note, onUpgrade, onBack }: { note: any; onUpgrade: () => v
           <div className="min-w-0 flex-1">
             <div className="mb-2 flex flex-wrap items-center gap-x-2.5 gap-y-1">
               <span className="inline-flex h-8 items-center gap-2 rounded-full px-3.5 font-heading text-sm font-bold text-text-primary" style={{ backgroundColor: 'color-mix(in srgb, var(--color-league-bromo) 16%, transparent)' }}>
-                <Flag size={16} className="shrink-0" /> Bromo Expedition
+                <svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true" className="shrink-0" style={{ color: 'var(--color-league-bromo)' }}><path d="M0 14L6.5 2l3 5 2-3L18 14H0z" fill="currentColor" /></svg>Bromo Expedition
               </span>
             </div>
             <h1 className="font-heading text-[clamp(28px,4vw,44px)] font-bold leading-[1.12] tracking-[-0.01em] text-text-primary">{note.title || 'Catatan Baru'}</h1>
@@ -895,8 +928,8 @@ function CatatanTab({ note, noteId }: { note: any; noteId: string }) {
             <div className="flex flex-col">
               {/* Toolbar — COPY PASTE: sticky top-0 z-30, 20 buttons in exact order */}
               <div className="sticky top-0 z-30 flex items-center gap-0.5 overflow-x-auto border-b-2 border-border bg-surface px-[clamp(16px,3vw,28px)] py-2">
-                <button type="button" disabled aria-label="Undo" className={TOOLBAR_ICON_BTN}><Undo2 size={18} className="shrink-0" /></button>
-                <button type="button" disabled aria-label="Redo" className={TOOLBAR_ICON_BTN}><Redo2 size={18} className="shrink-0" /></button>
+                <button type="button" disabled aria-label="Undo" className={TOOLBAR_ICON_BTN}><svg font-size="18" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="inline-block shrink-0"><path d="M5 2.5a.5.5 0 0 0-1 0v4.9c0 .33.27.6.6.6h4.9a.5.5 0 0 0 0-1H5.9l3.48-3.02a4 4 0 0 1 5.25 6.04l-8.17 7.1a.5.5 0 0 0 .65.76l8.17-7.1a5 5 0 0 0-6.56-7.55L5 6.46V2.5Z" /></svg></button>
+                <button type="button" disabled aria-label="Redo" className={TOOLBAR_ICON_BTN}><svg font-size="18" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="inline-block shrink-0"><path d="M15 2.5a.5.5 0 0 1 1 0v4.9a.6.6 0 0 1-.6.6h-4.9a.5.5 0 0 1 0-1h3.6l-3.48-3.02a4 4 0 1 0-5.24 6.04l8.17 7.1a.5.5 0 1 1-.66.76l-8.17-7.1a5 5 0 1 1 6.56-7.55L15 6.46V2.5Z" /></svg></button>
                 <span className="mx-1 h-5 w-px bg-border" aria-hidden="true" />
                 {/* Heading type dropdown — exact H icon SVG path from capture */}
                 <button type="button" aria-label="Heading type" className={TOOLBAR_DROPDOWN_BTN}>
@@ -911,24 +944,24 @@ function CatatanTab({ note, noteId }: { note: any; noteId: string }) {
                   <ChevronDown size={16} className="shrink-0" />
                 </button>
                 <span className="mx-1 h-5 w-px bg-border" aria-hidden="true" />
-                <button type="button" aria-label="Bold" className={TOOLBAR_ICON_BTN}><Bold size={18} className="shrink-0" /></button>
-                <button type="button" aria-label="Italic" className={TOOLBAR_ICON_BTN}><Italic size={18} className="shrink-0" /></button>
-                <button type="button" aria-label="Underline" className={TOOLBAR_ICON_BTN}><Underline size={18} className="shrink-0" /></button>
-                <button type="button" aria-label="Strikethrough" className={TOOLBAR_ICON_BTN}><Strikethrough size={18} className="shrink-0" /></button>
-                <button type="button" aria-label="Inline Code" className={TOOLBAR_ICON_BTN}><Code size={18} className="shrink-0" /></button>
-                <button type="button" aria-label="Bullet List" className={TOOLBAR_ICON_BTN}><List size={18} className="shrink-0" /></button>
-                <button type="button" aria-label="Numbered List" className={TOOLBAR_ICON_BTN}><ListOrdered size={18} className="shrink-0" /></button>
-                <button type="button" aria-label="Task List" className={TOOLBAR_ICON_BTN}><ListTodo size={18} className="shrink-0" /></button>
-                <button type="button" aria-label="Blockquote" className={TOOLBAR_ICON_BTN}><TextQuote size={18} className="shrink-0" /></button>
-                <button type="button" aria-label="Code Block" className={TOOLBAR_ICON_BTN}><SquareCode size={18} className="shrink-0" /></button>
-                <button type="button" aria-label="Horizontal Rule" className={TOOLBAR_ICON_BTN}><Minus size={18} className="shrink-0" /></button>
-                <button type="button" aria-label="Insert Link" className={TOOLBAR_ICON_BTN}><Link2 size={18} className="shrink-0" /></button>
-                <button type="button" aria-label="Insert Table" className={TOOLBAR_ICON_BTN}><Table size={18} className="shrink-0" /></button>
-                <button type="button" aria-label="Insert inline formula" className={TOOLBAR_ICON_BTN}><Sigma size={18} className="shrink-0" /></button>
-                <button type="button" aria-label="Insert block formula" className={TOOLBAR_ICON_BTN}><Pi size={18} className="shrink-0" /></button>
+                <button type="button" aria-label="Bold" className={TOOLBAR_ICON_BTN}><svg font-size="18" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="inline-block shrink-0"><path d="M5.5 4.25C5.5 3.56 6.06 3 6.75 3h3.5a4 4 0 0 1 3.17 6.44c.9.7 1.58 1.8 1.58 3.31A4.23 4.23 0 0 1 10.75 17h-4c-.69 0-1.25-.56-1.25-1.25V4.25ZM8 11v3.5h2.75c.81 0 1.75-.62 1.75-1.75S11.56 11 10.75 11H8Zm0-2.5h2.25a1.5 1.5 0 1 0 0-3H8v3Z" /></svg></button>
+                <button type="button" aria-label="Italic" className={TOOLBAR_ICON_BTN}><svg font-size="18" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="inline-block shrink-0"><path d="M16 3a.5.5 0 0 1 0 1h-3.16L8.23 16h3.27a.5.5 0 0 1 0 1H4a.5.5 0 0 1 0-1h3.16l4.61-12H8.5a.5.5 0 0 1 0-1H16Z" /></svg></button>
+                <button type="button" aria-label="Underline" className={TOOLBAR_ICON_BTN}><svg font-size="18" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="inline-block shrink-0"><path d="M6 3.5a.5.5 0 0 0-1 0v6.45A5.02 5.02 0 0 0 10 15c2.77 0 5-2.26 5-5.05V3.5a.5.5 0 0 0-1 0v6.45C14 12.2 12.2 14 10 14s-4-1.8-4-4.05V3.5Zm-1 13c0-.28.22-.5.5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5Z" /></svg></button>
+                <button type="button" aria-label="Strikethrough" className={TOOLBAR_ICON_BTN}><svg font-size="18" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="inline-block shrink-0"><path d="M6.53 4.03A6.15 6.15 0 0 1 10 3a6.16 6.16 0 0 1 4.9 2.2.5.5 0 0 1-.8.6A5.17 5.17 0 0 0 10 4c-1.15 0-2.18.35-2.9.85C6.36 5.35 6 5.98 6 6.5c0 .9.43 1.48 1.17 1.93.36.22.78.4 1.25.57H6.23A3.02 3.02 0 0 1 5 6.5c0-.98.64-1.86 1.53-2.47ZM16.5 10a.5.5 0 0 1 0 1h-2.73A3.02 3.02 0 0 1 15 13.5c0 1.23-.72 2.12-1.68 2.68-.94.56-2.16.82-3.32.82a7.27 7.27 0 0 1-2.9-.48 4.55 4.55 0 0 1-2.02-1.74.5.5 0 0 1 .84-.56c.45.68.96 1.11 1.58 1.38.64.28 1.44.4 2.5.4 1.03 0 2.06-.24 2.82-.68.74-.44 1.18-1.05 1.18-1.82 0-.9-.43-1.48-1.17-1.93-.36-.22-.78-.4-1.25-.57H3.5a.5.5 0 0 1 0-1h13Z" /></svg></button>
+                <button type="button" aria-label="Inline Code" className={TOOLBAR_ICON_BTN}><svg font-size="18" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="inline-block shrink-0"><path d="M12.97 3.68a.5.5 0 0 0-.94-.36l-5 13a.5.5 0 1 0 .94.36l5-13ZM5.83 6.12c.2.18.23.5.05.7L3.16 10l2.72 3.17a.5.5 0 0 1-.76.66l-3-3.5a.5.5 0 0 1 0-.66l3-3.5a.5.5 0 0 1 .7-.05Zm8.34 8.26a.5.5 0 0 1-.05-.7l2.72-3.18-2.72-3.17a.5.5 0 1 1 .76-.66l3 3.5a.5.5 0 0 1 0 .66l-3 3.5a.5.5 0 0 1-.7.05Z" /></svg></button>
+                <button type="button" aria-label="Bullet List" className={TOOLBAR_ICON_BTN}><svg font-size="18" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="inline-block shrink-0"><path d="M3 5.5a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm3-1c0-.28.22-.5.5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5Zm0 5c0-.28.22-.5.5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5Zm.5 4.5a.5.5 0 0 0 0 1h11a.5.5 0 0 0 0-1h-11Zm-2.5.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm-1-4a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z" /></svg></button>
+                <button type="button" aria-label="Numbered List" className={TOOLBAR_ICON_BTN}><svg font-size="18" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="inline-block shrink-0"><path d="M5 1.5a.5.5 0 0 0-.39-.49.5.5 0 0 0-.56.27l-.07.12a2.96 2.96 0 0 1-1.2 1.15.5.5 0 1 0 .44.9c.3-.15.56-.34.78-.53V5.5a.5.5 0 0 0 1 0v-4ZM2.65 7.65a.5.5 0 0 0 .7.7l.05-.04.2-.12C3.76 8.09 4 8 4.3 8c.23 0 .41.06.53.15.1.07.16.17.16.35a.5.5 0 0 1-.21.44c-.15.12-.35.22-.62.35l-.14.08c-.32.15-.7.36-1 .7-.33.35-.53.81-.53 1.43 0 .28.22.5.5.5h2.5a.5.5 0 0 0 0-1H3.59c.04-.1.1-.2.17-.27a2.38 2.38 0 0 1 .83-.7c.28-.14.5-.28.68-.44.26-.22.44-.5.44-.87 0-.44-.22-.76-.53-.95A2.06 2.06 0 0 0 4.3 7c-.4 0-.75.13-1.04.3l-.24.15-.37.2Zm-.15 4.85a.5.5 0 0 0 0 1h1.4l-1.5 2.03a.5.5 0 0 0-.4.48v.09c0 .28.22.5.5.5H5a.5.5 0 0 0 0-1H3.75l1.5-2.03a.5.5 0 0 0 .25-.43v-.14a.5.5 0 0 0-.5-.5H2.5Z" /></svg></button>
+                <button type="button" aria-label="Task List" className={TOOLBAR_ICON_BTN}><svg font-size="18" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="inline-block shrink-0"><path d="M6.75 8a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm.75 2.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0ZM6.75 14a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM9 7.5c0-.28.22-.5.5-.5h4a.5.5 0 0 1 0 1h-4a.5.5 0 0 1-.5-.5Zm.5 2.5a.5.5 0 0 0 0 1h4a.5.5 0 0 0 0-1h-4ZM9 13.5c0-.28.22-.5.5-.5h4a.5.5 0 0 1 0 1h-4a.5.5 0 0 1-.5-.5ZM5.75 3h8.5A2.75 2.75 0 0 1 17 5.75v8.5A2.75 2.75 0 0 1 14.25 17h-8.5A2.75 2.75 0 0 1 3 14.25v-8.5A2.75 2.75 0 0 1 5.75 3Zm0 1A1.75 1.75 0 0 0 4 5.75v8.5c0 .97.78 1.75 1.75 1.75h8.5a1.75 1.75 0 0 0 1.75-1.75v-8.5A1.75 1.75 0 0 0 14.25 4h-8.5Z" /></svg></button>
+                <button type="button" aria-label="Blockquote" className={TOOLBAR_ICON_BTN}><svg font-size="18" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="inline-block shrink-0"><path d="M7.83 8.62a8.8 8.8 0 0 1-.96 2.76 12.06 12.06 0 0 1-2.22 2.77.5.5 0 0 0 .7.7h.02c.74-.75 1.66-1.67 2.38-2.98A10.83 10.83 0 0 0 9 6.5a2.5 2.5 0 1 0-1.17 2.12ZM8 6.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Zm6.83 2.12a8.8 8.8 0 0 1-.96 2.76 12.06 12.06 0 0 1-2.22 2.77.5.5 0 0 0 .7.7h.02c.74-.75 1.66-1.67 2.38-2.98A10.83 10.83 0 0 0 16 6.5a2.5 2.5 0 1 0-1.17 2.12ZM13.5 8a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z" /></svg></button>
+                <button type="button" aria-label="Code Block" className={TOOLBAR_ICON_BTN}><svg font-size="18" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="inline-block shrink-0"><path d="M12.97 3.68a.5.5 0 0 0-.94-.36l-5 13a.5.5 0 1 0 .94.36l5-13ZM5.83 6.12c.2.18.23.5.05.7L3.16 10l2.72 3.17a.5.5 0 0 1-.76.66l-3-3.5a.5.5 0 0 1 0-.66l3-3.5a.5.5 0 0 1 .7-.05Zm8.34 8.26a.5.5 0 0 1-.05-.7l2.72-3.18-2.72-3.17a.5.5 0 1 1 .76-.66l3 3.5a.5.5 0 0 1 0 .66l-3 3.5a.5.5 0 0 1-.7.05Z" /></svg></button>
+                <button type="button" aria-label="Horizontal Rule" className={TOOLBAR_ICON_BTN}><svg font-size="18" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="inline-block shrink-0"><path d="M2 9.5c0-.28.22-.5.5-.5h15a.5.5 0 0 1 0 1h-15a.5.5 0 0 1-.5-.5Z" /></svg></button>
+                <button type="button" aria-label="Insert Link" className={TOOLBAR_ICON_BTN}><svg font-size="18" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="inline-block shrink-0"><path d="M8 6a.5.5 0 0 1 .09 1H6a3 3 0 0 0-.2 6H8a.5.5 0 0 1 .09 1H6a4 4 0 0 1-.22-8H8Zm6 0a4 4 0 0 1 .22 8H12a.5.5 0 0 1-.09-1H14a3 3 0 0 0 .2-6H12a.5.5 0 0 1-.09-1H14Zm-5.5 3.5h3a.5.5 0 0 1 0 1h-3a.5.5 0 0 1 0-1Z" /></svg></button>
+                <button type="button" aria-label="Insert Table" className={TOOLBAR_ICON_BTN}><svg font-size="18" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="inline-block shrink-0"><path d="M17 5.5A2.5 2.5 0 0 0 14.5 3h-9A2.5 2.5 0 0 0 3 5.5v9A2.5 2.5 0 0 0 5.5 17h9a2.5 2.5 0 0 0 2.5-2.5v-9ZM4 8h12v2.5H4V8Zm0 3.5h5V16H5.5A1.5 1.5 0 0 1 4 14.5v-3Zm6 0h6v3a1.5 1.5 0 0 1-1.5 1.5H10v-4.5ZM4 5.5C4 4.67 4.67 4 5.5 4h9c.83 0 1.5.67 1.5 1.5V7H4V5.5Z" /></svg></button>
+                <button type="button" aria-label="Insert inline formula" className={TOOLBAR_ICON_BTN}><svg font-size="18" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="inline-block shrink-0"><path d="M9.68 3.09c-.18-.04-.4-.04-.7 0-.52.08-.87.33-1.12.68-.26.37-.4.87-.5 1.44-.03.22-.06.42-.08.63-.1.87-.14 1.2-.5 1.2H4.5a.5.5 0 0 0 0 1H6.5l-.4 3.42c-.13 1.12-.32 2.1-.6 2.77-.14.33-.28.55-.42.68-.13.12-.26.17-.48.12-.28-.06-.5-.24-.73-.56a.5.5 0 0 0-.81.58c.32.46.72.79 1.33.92.5.1.93-.06 1.25-.35.3-.28.52-.67.7-1.1.34-.82.54-1.92.68-3.1L7.5 8.04h2a.5.5 0 0 0 0-1h-1.9c.03-.3.06-.58.1-.87.02-.2.05-.38.08-.55.08-.46.19-.79.33-.99.13-.18.28-.27.55-.32.17-.03.28-.02.36 0a.5.5 0 0 0 .26-.97Zm3.82 5.16a1.66 1.66 0 0 0-1.62 1.06c-.1-.3-.25-.6-.46-.86a.5.5 0 0 0-.78.62c.2.26.32.6.36 1 .04.4 0 .75-.1 1.03-.1.3-.28.52-.5.63-.2.1-.5.11-.86-.05a.5.5 0 1 0-.42.9c.62.3 1.24.28 1.72 0 .35-.2.62-.53.79-.9.1.2.24.4.4.57.4.4.95.6 1.57.44a.5.5 0 1 0-.24-.97c-.25.06-.46 0-.63-.16-.18-.18-.3-.45-.35-.75-.04-.3-.02-.6.08-.86.1-.25.25-.42.44-.5.2-.1.44-.08.7.04a.5.5 0 1 0 .42-.9c-.17-.08-.35-.13-.52-.14Z" /></svg></button>
+                <button type="button" aria-label="Insert block formula" className={TOOLBAR_ICON_BTN}><svg font-size="18" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="inline-block shrink-0"><path d="M8 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm0 3a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm5-2a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm1 2a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm-4-2a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm1 2a1 1 0 1 1-2 0 1 1 0 0 1 2 0ZM7.5 4C6.67 4 6 4.67 6 5.5v1C6 7.33 6.67 8 7.5 8h5c.83 0 1.5-.67 1.5-1.5v-1c0-.83-.67-1.5-1.5-1.5h-5ZM7 5.5c0-.28.22-.5.5-.5h5c.28 0 .5.22.5.5v1a.5.5 0 0 1-.5.5h-5a.5.5 0 0 1-.5-.5v-1Zm9 10a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 4 15.5v-11A2.5 2.5 0 0 1 6.5 2h7A2.5 2.5 0 0 1 16 4.5v11Zm-1-11c0-.83-.67-1.5-1.5-1.5h-7C5.67 3 5 3.67 5 4.5v11c0 .83.67 1.5 1.5 1.5h7c.83 0 1.5-.67 1.5-1.5v-11Z" /></svg></button>
                 <div className="ml-auto flex items-center pl-2">
                   <button type="button" aria-label="Export PDF" className={TOOLBAR_DROPDOWN_BTN}>
-                    <FileDown size={18} className="shrink-0" />
+                    <svg font-size="18" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="inline-block shrink-0"><path d="M15.5 17a.5.5 0 0 1 .09 1H4.5a.5.5 0 0 1-.09-1H15.5ZM10 2a.5.5 0 0 1 .5.41V14.3l3.57-3.57a.5.5 0 0 1 .7.7l-4.42 4.43a.5.5 0 0 1-.7 0L5.22 11.4a.5.5 0 0 1 .7-.71l3.58 3.58V2.5A.5.5 0 0 1 10 2Z" /></svg>
                     <span className="hidden sm:inline">Export PDF</span>
                   </button>
                 </div>
@@ -1057,9 +1090,9 @@ function QuizTab({ noteId }: { noteId: string }) {
                 <span className="font-body text-sm font-medium text-text-secondary">{currentQ + 1} / {total}</span>
               </div>
               <div className="flex items-center gap-2">
-                <button type="button" onClick={generate} disabled={generating} className={QUIZ_CTRL_BTN}><Plus size={16} className="shrink-0" /> New Quiz</button>
-                <button type="button" onClick={generate} disabled={generating} className={QUIZ_CTRL_BTN}><RotateCcw size={16} className="shrink-0" /> Repeat Quiz</button>
-                <button type="button" className={QUIZ_CTRL_BTN}><Settings size={16} className="shrink-0" /> Edit</button>
+                <button type="button" onClick={generate} disabled={generating} className={QUIZ_CTRL_BTN}><svg font-size="14" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="inline-block shrink-0"><path d="M8.74 5.31 6.6 8.05a.5.5 0 0 1-.62.14L3.86 7.12a1.5 1.5 0 1 0-1.67.85L3.9 16c.12.58.63.99 1.22.99h9.78c.6 0 1.1-.41 1.22-1l1.7-8.03a1.5 1.5 0 1 0-1.67-.85L14 8.2a.5.5 0 0 1-.62-.14L11.26 5.3a1.5 1.5 0 1 0-2.53 0ZM10 14a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z" /></svg>New Quiz</button>
+                <button type="button" onClick={generate} disabled={generating} className={QUIZ_CTRL_BTN}><svg font-size="14" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="inline-block shrink-0"><path d="M16 10A6 6 0 0 0 5.53 6H7.5a.5.5 0 0 1 0 1h-3a.5.5 0 0 1-.5-.5v-3a.5.5 0 0 1 1 0v1.6a7 7 0 1 1-1.98 4.36.5.5 0 0 1 1 .08L4 10a6 6 0 0 0 12 0Z" /></svg>Repeat Quiz</button>
+                <button type="button" className={QUIZ_CTRL_BTN}><svg font-size="14" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="inline-block shrink-0"><path d="M17.18 2.93a2.97 2.97 0 0 0-4.26-.06l-9.37 9.38c-.33.33-.56.74-.66 1.2l-.88 3.94a.5.5 0 0 0 .6.6l3.93-.87c.46-.1.9-.34 1.23-.68l9.36-9.36a2.97 2.97 0 0 0 .05-4.15Zm-3.55.65a1.97 1.97 0 1 1 2.8 2.8l-.68.66-2.8-2.79.68-.67Zm-1.38 1.38 2.8 2.8-7.99 7.97c-.2.2-.46.35-.74.41l-3.16.7.7-3.18c.07-.27.2-.51.4-.7l8-8Z" /></svg>Edit</button>
               </div>
             </div>
 
@@ -1070,7 +1103,7 @@ function QuizTab({ noteId }: { noteId: string }) {
               </h2>
               {q.hint && (
                 <button type="button" onClick={() => setShowHint(prev => !prev)} className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-warning-light px-3 py-1.5 font-body text-xs font-semibold text-warning transition-colors hover:bg-warning-light/70">
-                  <Lightbulb size={14} className="shrink-0" /> Show Hint
+                  <svg font-size="12" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="inline-block shrink-0"><path d="m13.07 15-.38 1.6a1.84 1.84 0 0 1-1.67 1.4H9.13c-.82 0-1.54-.52-1.78-1.26l-.04-.14-.38-1.6h6.14ZM10 2c3.31 0 6 2.6 6 5.8 0 1.68-.75 3.22-2.2 4.6a.6.6 0 0 0-.15.2l-.02.09L13.3 14H6.7l-.31-1.31a.6.6 0 0 0-.17-.3A6.32 6.32 0 0 1 4 8.04L4 7.8v-.2A5.91 5.91 0 0 1 10 2Z" /></svg>Show Hint
                 </button>
               )}
               {showHint && q.hint && (
@@ -1107,7 +1140,7 @@ function QuizTab({ noteId }: { noteId: string }) {
               {/* Previous / Check answer / Next — COPY PASTE exact button classes */}
               <div className="flex items-center justify-between">
                 <button type="button" onClick={() => { if (currentQ > 0) { setCurrentQ(prev => prev - 1); setSelectedAnswer(null); setShowHint(false); setChecked(false); } }} disabled={currentQ === 0} className={QUIZ_PREV_BTN}>
-                  <ChevronLeft size={16} className="shrink-0" /> Previous
+                  <svg font-size="16" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="inline-block shrink-0"><path d="M9.16 16.87a.5.5 0 1 0 .67-.74L3.67 10.5H17.5a.5.5 0 0 0 0-1H3.67l6.16-5.63a.5.5 0 0 0-.67-.74L2.24 9.44a.75.75 0 0 0 0 1.11l6.92 6.32Z" /></svg>Previous
                 </button>
                 {checked ? (
                   <button type="button" onClick={() => { if (currentQ < total - 1) { setCurrentQ(prev => prev + 1); setSelectedAnswer(null); setShowHint(false); setChecked(false); } }} disabled={currentQ === total - 1} className={QUIZ_NEXT_BTN}>
@@ -1115,7 +1148,7 @@ function QuizTab({ noteId }: { noteId: string }) {
                   </button>
                 ) : (
                   <button type="button" onClick={() => setChecked(true)} disabled={selectedAnswer === null} className={QUIZ_NEXT_BTN}>
-                    Check answer
+                    Check answer<svg font-size="16" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="inline-block shrink-0"><path d="M10 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16Zm0 1a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm3.36 4.65c.17.17.2.44.06.63l-.06.07-4 4a.5.5 0 0 1-.64.07l-.07-.06-2-2a.5.5 0 0 1 .63-.77l.07.06L9 11.3l3.65-3.65c.2-.2.51-.2.7 0Z" /></svg>
                   </button>
                 )}
               </div>
@@ -1187,9 +1220,9 @@ function FlashcardTab({ noteId }: { noteId: string }) {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <span className="font-body text-sm font-medium text-text-secondary">{currentCard + 1} / {total}</span>
                 <div className="flex items-center gap-2">
-                  <button type="button" onClick={generate} disabled={generating} className={QUIZ_CTRL_BTN}>{generating ? <Loader2 size={16} className="animate-spin" /> : <RefreshCw size={16} className="shrink-0" />} Regenerate</button>
-                  <button type="button" onClick={() => { setCurrentCard(0); setFlipped(false); }} className={QUIZ_CTRL_BTN}><RotateCcw size={16} className="shrink-0" /> Restart</button>
-                  <button type="button" className={QUIZ_CTRL_BTN}><Settings size={16} className="shrink-0" /> Manage</button>
+                  <button type="button" onClick={generate} disabled={generating} className={QUIZ_CTRL_BTN}>{generating ? <Loader2 size={16} className="animate-spin" /> : <svg font-size="14" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="inline-block shrink-0"><path d="M7.4 12.8a1.04 1.04 0 0 0 1.59-.51l.45-1.37a2.34 2.34 0 0 1 1.47-1.48l1.4-.45A1.04 1.04 0 0 0 12.25 7l-1.37-.45A2.34 2.34 0 0 1 9.4 5.08L8.95 3.7a1.03 1.03 0 0 0-.82-.68 1.04 1.04 0 0 0-1.15.7l-.46 1.4a2.34 2.34 0 0 1-1.44 1.45L3.7 7a1.04 1.04 0 0 0 .02 1.97l1.37.45a2.33 2.33 0 0 1 1.48 1.48l.46 1.4c.07.2.2.37.38.5Zm6.14 4.05a.8.8 0 0 0 1.22-.4l.25-.76a1.09 1.09 0 0 1 .68-.68l.77-.25a.8.8 0 0 0-.02-1.52l-.77-.25a1.08 1.08 0 0 1-.68-.68l-.25-.77a.8.8 0 0 0-1.52.01l-.24.76a1.1 1.1 0 0 1-.67.68l-.77.25a.8.8 0 0 0 0 1.52l.77.25a1.09 1.09 0 0 1 .68.68l.25.77c.06.16.16.3.3.4Z" /></svg>} Regenerate</button>
+                  <button type="button" onClick={() => { setCurrentCard(0); setFlipped(false); }} className={QUIZ_CTRL_BTN}><svg font-size="14" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="inline-block shrink-0"><path d="M16 10A6 6 0 0 0 5.53 6H7.5a.5.5 0 0 1 0 1h-3a.5.5 0 0 1-.5-.5v-3a.5.5 0 0 1 1 0v1.6a7 7 0 1 1-1.98 4.36.5.5 0 0 1 1 .08L4 10a6 6 0 0 0 12 0Z" /></svg>Restart</button>
+                  <button type="button" className={QUIZ_CTRL_BTN}><svg font-size="14" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="inline-block shrink-0"><path d="M17.18 2.93a2.97 2.97 0 0 0-4.26-.06l-9.37 9.38c-.33.33-.56.74-.66 1.2l-.88 3.94a.5.5 0 0 0 .6.6l3.93-.87c.46-.1.9-.34 1.23-.68l9.36-9.36a2.97 2.97 0 0 0 .05-4.15Zm-3.55.65a1.97 1.97 0 1 1 2.8 2.8l-.68.66-2.8-2.79.68-.67Zm-1.38 1.38 2.8 2.8-7.99 7.97c-.2.2-.46.35-.74.41l-3.16.7.7-3.18c.07-.27.2-.51.4-.7l8-8Z" /></svg>Manage</button>
                 </div>
               </div>
 
@@ -1220,11 +1253,11 @@ function FlashcardTab({ noteId }: { noteId: string }) {
               <div className="flex items-center justify-between">
                 <button type="button" onClick={() => { if (currentCard > 0) { setCurrentCard(prev => prev - 1); setFlipped(false); } }} disabled={currentCard === 0}
                   className="inline-flex h-11 items-center gap-2 rounded-xl px-3 font-heading text-sm font-bold text-text-secondary disabled:opacity-40">
-                  <ChevronLeft size={16} className="shrink-0" /> Previous
+                  <svg font-size="16" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="inline-block shrink-0"><path d="M9.16 16.87a.5.5 0 1 0 .67-.74L3.67 10.5H17.5a.5.5 0 0 0 0-1H3.67l6.16-5.63a.5.5 0 0 0-.67-.74L2.24 9.44a.75.75 0 0 0 0 1.11l6.92 6.32Z" /></svg>Previous
                 </button>
                 <button type="button" onClick={() => { if (currentCard < total - 1) { setCurrentCard(prev => prev + 1); setFlipped(false); } }} disabled={currentCard === total - 1}
                   className="inline-flex h-11 items-center gap-2 rounded-xl px-3 font-heading text-sm font-bold text-text-secondary disabled:opacity-40">
-                  Next <ChevronRight size={16} className="shrink-0" />
+                  Next<svg font-size="16" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="inline-block shrink-0"><path d="M10.84 3.13a.5.5 0 0 0-.68.74l6.17 5.63H2.5a.5.5 0 0 0 0 1h13.83l-6.17 5.63a.5.5 0 0 0 .68.74l6.91-6.32a.75.75 0 0 0 0-1.1l-6.91-6.32Z" /></svg>
                 </button>
               </div>
             </div>
@@ -1242,12 +1275,24 @@ function SourcesTab({ note, noteId }: { note: any; noteId: string }) {
   const chat = useAsideChat(noteId);
   const files: any[] = note?.files || [];
   const firstFile = files[0] || null;
+  // Check the file actually exists on disk — missing demo files must not
+  // render a raw JSON error inside the iframe (1:1 shows a clean viewer).
+  const [fileOk, setFileOk] = useState<boolean | null>(null);
+  useEffect(() => {
+    setFileOk(null);
+    if (!firstFile) return;
+    let alive = true;
+    fetch(`/api/v1/documents/${firstFile.id}/file`, { method: 'HEAD' })
+      .then(r => { if (alive) setFileOk(r.ok); })
+      .catch(() => { if (alive) setFileOk(false); });
+    return () => { alive = false; };
+  }, [firstFile?.id]);
 
   return (
     <div className="flex h-[calc(100vh-4rem)] items-stretch">
       {/* LEFT: file bar + PDF iframe — COPY PASTE exact classes */}
       <section className="flex min-h-0 flex-col overflow-hidden bg-surface-secondary min-w-0 flex-1">
-        {firstFile ? (
+        {firstFile && fileOk ? (
           <>
             <div className="flex h-[52px] flex-none items-center gap-3 bg-surface px-4">
               <PdfFileIcon />

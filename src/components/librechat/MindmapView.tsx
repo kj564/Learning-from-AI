@@ -173,7 +173,8 @@ function MindmapCanvas({ note }: { note: NoteDetail | null }) {
       {/* Zoom controls — COPY PASTE: absolute left-4 top-4 z-20, rounded-xl bg-surface-tertiary/90 */}
       <div className="absolute left-4 top-4 z-20 flex flex-col gap-0.5 rounded-xl bg-surface-tertiary/90 p-1.5 backdrop-blur-2xl max-lg:bottom-4 max-lg:left-1/2 max-lg:top-auto max-lg:-translate-x-1/2 max-lg:flex-row max-lg:rounded-full">
         <button type="button" onClick={fitToScreen} aria-label="Fit to screen" className="grid size-11 place-items-center rounded-lg text-text-secondary transition-colors hover:bg-surface-secondary hover:text-text-primary">
-          <Maximize2 size={18} className="shrink-0" />
+          {/* i-arrow-autofit sprite icon (1:1 from pelajarin) */}
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" className="shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4" /><rect x="9" y="9" width="6" height="6" rx="1.5" /></svg>
         </button>
         <button type="button" onClick={() => setTransform(prev => ({ ...prev, scale: Math.min(2, prev.scale * 1.2) }))} aria-label="Zoom in" className="grid size-11 place-items-center rounded-lg text-text-secondary transition-colors hover:bg-surface-secondary hover:text-text-primary">
           <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 4a.5.5 0 0 1 .5.5v5h5a.5.5 0 1 1 0 1h-5v5a.5.5 0 1 1-1 0v-5h-5a.5.5 0 1 1 0-1h5v-5A.5.5 0 0 1 10 4Z" /></svg>
