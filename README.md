@@ -6,12 +6,15 @@ AI study assistant untuk siswa & mahasiswa Indonesia. Upload materi kuliah / pel
 
 ## Status
 
-🚧 **In development** — repo ini berisi:
-- **Agent infrastructure (production-ready):** workspace isolation per-user, file security (MIME sniffing + quarantine), audit log, approval workflow, sandbox worker terpisah
+🚧 **In development (MVP parsial)** — repo ini berisi:
+- **Agent infrastructure (in progress):** workspace isolation per-user, file security (MIME sniffing + quarantine), audit log, approval workflow, sandbox worker terpisah
+- **Fitur belajar yang sudah berkode:** upload + ekstrak PDF/DOCX, generate catatan/flashcard/kuis via LLM, async job, chat tutor "Bimo", podcast, gamifikasi (streak + XP + level)
 - **Riset kompetitor:** `docs/pelajarin-recon/` — recon arsitektur + produk + API surface pelajarin.ai (public pages only, fair-use)
 - **Product direction:** `docs/pelajarin-recon/PRODUCT.md` — roadmap 12 minggu ke launch
 
-Yang berikutnya: document processing pipeline (PDF/audio/video → text + chunking), LLM calls untuk generate notes/flashcard/quiz, RAG-scoped chat, gamification (streak + XP + level), billing (Midtrans), Cloudflare deploy.
+Yang masih kurang (jujur): auth sungguhan (saat ini cookie dev), billing (Midtrans), FSRS asli untuk flashcard, RAG beneran untuk chat Bimo (saat ini konteks dipotong 8.000 karakter), deploy Cloudflare, dan test + CI. Lihat `docs/pelajarin-recon/PRODUCT.md` untuk roadmap lengkap.
+
+> Catatan: materi arsip riset + dokumen game lama ada di `docs/archive/` — bukan bagian produk aktif.
 
 ## Repo structure
 

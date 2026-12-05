@@ -3,7 +3,7 @@
 /**
  * PricingModal — 1:1 rebuild of pelajarin.ai/pricing, adapted for Bimo.
  *
- * RE source: docs/pelajarin-recon/capture/marketing/pricing.html +
+ * RE source: docs/archive/pelajarin-recon-capture/marketing/pricing.html +
  * RECON-DEEP-v5 §2. Pelajarin's pricing page has two plans (Free, Pro)
  * with neo-brutalist cards (border-2 + 4px shadow), Quicksand 48px prices,
  * Caveat cursive "selamanya" accent, dashed border feature list.
