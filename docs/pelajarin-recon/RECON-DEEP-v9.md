@@ -398,7 +398,84 @@ If Bimo adds MABAR (full):
 
 ---
 
-## 11. Open questions remaining (post-v9)
+## 11. Final results flow (confirmed by completing a challenge)
+
+After answering all 5 questions, the final flow:
+
+### 11.1 Submit last answer (returns `last: true`)
+```json
+{
+  "data": {
+    "index": 4,
+    "answer": {"value": "...", "correct": true, "points": 769, "ms": 9235},
+    "question": {..., "correctOptionId": "..."},  // revealed
+    "score": 1555,
+    "streak": 1,
+    "last": true               // signals this is the last question
+  }
+}
+```
+
+### 11.2 Final advance (returns `done: true`)
+POST body: `{"token": "..."}` (no value)
+Response (74 bytes):
+```json
+{
+  "data": {
+    "done": true,
+    "score": 1555,
+    "correct": 2,
+    "ms": 75527,
+    "improved": true
+  }
+}
+```
+- `correct: 2` — total correct answers (out of 5)
+- `ms: 75527` — total time across all questions (75.5s)
+- `improved: true` — this run is the player's best score so far (personal best flag)
+
+### 11.3 Scoreboard updated
+GET `/api/v1/mabar/challenges/qawebep` now returns `entries` populated:
+```json
+{
+  "data": {
+    "code": "qawebep",
+    "title": "...",
+    "subject": "Matematika",
+    "questionCount": 5,
+    "cover": "https://cdn.pelajarin.ai/files/owned/.../mabar-images/...webp",
+    "hostName": "dummy",
+    "secondsPerQuestion": 20,
+    "createdAt": 1796461345534,
+    "expiresAt": 1796720545518,
+    "entries": [
+      {
+        "playerId": "7c1a9745-...",
+        "name": "dummy",
+        "avatar": "pai",
+        "score": 1555,
+        "correct": 2,
+        "total": 5,
+        "ms": 75527,
+        "at": 1796461556149
+      }
+    ]
+  }
+}
+```
+
+Each entry: `{playerId, name, avatar, score, correct, total, ms, at}`.
+`at` = completion timestamp (epoch ms). Entries sorted by score desc.
+
+### 11.4 UI: scoreboard
+- "1 people have tried, ends 8 Des" (1 entry, 72h expiry)
+- "BEAT DUMMY'S SCORE!" (challenge CTA)
+- "You scored 1.555 points and placed #1." (your placement)
+- Entry row: rank, name (You), "new" badge (first play), score
+
+---
+
+## 12. Open questions remaining (post-v9)
 
 1. **MABAR voice call protocol** — voice-call-store chunk loaded but
    no WebRTC signaling observed. Need 2 players in live room with voice.
