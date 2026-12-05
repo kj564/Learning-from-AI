@@ -806,3 +806,103 @@ model StudyJob {
   @@index([jobType])
   @@index([createdAt])
 }
+
+// === MABAR (Multiplayer Quiz) — per pelajarin RECON-DEEP-v6/v8/v9 ===
+// Two modes: Live (WebSocket) + Challenge (HTTP async)
+
+model MabarQuiz {
+  id           String   @id @default(cuid())
+  creatorId    String
+  // Source: from-note (AI generated) | manual | imported
+  source       String   @default("manual") // manual | from-note | imported
+  sourceNoteId String?
+  // Versioning for immutability during games
+  versionId    String   @default(cuid())
+  title        String
+  subject      String?
+  coverUrl     String?
+  // Questions JSON: [{id, type: "mc"|"tf"|"sa"|"slider", prompt, image, options: [{id, text, image}], correctOptionId, acceptedAnswers, slider}]
+  questionsJson String  @default("[]")
+  isPublic     Boolean  @default(true)
+  playCount    Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  challenges   MabarChallenge[]
+  rooms        MabarRoom[]
+
+  @@index([creatorId])
+  @@index([isPublic])
+}
+
+model MabarChallenge {
+  id           String   @id @default(cuid())
+  code         String   @unique // 6-char slug for share URL (/k/<code>)
+  quizId       String
+  quiz         MabarQuiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  quizVersionId String
+  hostId       String
+  hostName     String
+  title        String
+  subject      String?
+  coverUrl     String?
+  questionCount Int
+  secondsPerQuestion Int @default(20)
+  // 72h expiry (pelajarin pattern)
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+  // Entries JSON: [{playerId, name, avatar, score, correct, total, ms, at}]
+  entriesJson  String   @default("[]")
+
+  runs        MabarRun[]
+
+  @@index([hostId])
+  @@index([expiresAt])
+}
+
+model MabarRun {
+  id           String   @id @default(cuid())
+  challengeId  String
+  challenge    MabarChallenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  playerId     String
+  playerName   String
+  playerAvatar String?
+  // 32-char opaque token (NOT JWT — simpler than live mode)
+  token        String   @unique
+  currentIndex Int      @default(0)
+  total        Int
+  score        Int      @default(0)
+  streak       Int      @default(0)
+  // Answers JSON: [{questionId, value, correct, points, ms}]
+  answersJson  String   @default("[]")
+  done         Boolean  @default(false)
+  // Timing
+  startedAt    DateTime @default(now())
+  completedAt  DateTime?
+
+  @@index([challengeId])
+  @@index([playerId])
+  @@index([token])
+}
+
+// MABAR Live room (WebSocket-based, 2h expiry)
+model MabarRoom {
+  id           String   @id @default(cuid())
+  pin          String   @unique // 6-digit PIN
+  quizId       String
+  quiz         MabarQuiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  quizVersionId String
+  hostId       String
+  state        String   @default("lobby") // lobby | question | results | ended
+  currentQuestionIndex Int @default(0)
+  questionStartTime DateTime?
+  // Players JSON: [{id, name, avatar, photo, role, guest, score, joinedAt}]
+  playersJson  String   @default("[]")
+  // JWT ticket for WebSocket auth (HS256, 2h expiry)
+  ticket       String?
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+
+  @@index([hostId])
+  @@index([state])
+}

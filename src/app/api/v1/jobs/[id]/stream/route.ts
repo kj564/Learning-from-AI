@@ -1,17 +1,18 @@
 /**
  * API: /api/v1/jobs/[id]/stream — SSE progress stream for async jobs.
- * Per pelajarin E-AUTH-001 + E-009: async jobs stream progress via SSE.
- * Pattern: POST creates job → client polls GET /jobs/<id>/stream.
+ * Per pelajarin RECON-DEEP-v10: SSE format confirmed.
  *
- * In this dev version, we poll the StudyJob DB row every 2s and emit SSE
- * events for progress changes. When the job completes/fails, we emit a
- * final event and close the stream.
+ * Format (matches pelajarin exactly):
+ *   data: {"job_id":"flashcard-<note_id>","type":"flashcard","user_id":"<uuid>","status":"processing","result_id":"<note_id>","created_at":"<ISO>","updated_at":"<ISO>","progress":5}
+ *   data: {"job_id":"...","status":"processing","progress":95}
+ *   data: {"job_id":"...","status":"completed","progress":100,"count":5}
+ *   data: [DONE]
  *
- * SSE event protocol:
- *   event: progress  data: { "progress": 50, "status": "running" }
- *   event: completed data: { "result": {...} }
- *   event: failed    data: { "error": "..." }
- *   event: ping      data: { "t": <ms> }   (heartbeat)
+ * Key differences from old Bimo impl:
+ * - NO `event: <name>` line — just `data: <JSON>\n\n`
+ * - JobEvent schema: {job_id, type, user_id, status, result_id, created_at, updated_at, progress, count?, error?}
+ * - Terminator: `data: [DONE]` (OpenAI-style)
+ * - job_id format: `<type>-<resource_id>` (e.g. "flashcard-<note_id>")
  */
 
 import { NextRequest } from 'next/server';
@@ -25,20 +26,37 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   // Verify the job belongs to the user
   const job = await db.studyJob.findUnique({ where: { id } });
   if (!job || job.userId !== user.id) {
-    return new Response(JSON.stringify({ error: { code: 'NOT_FOUND', message: 'Job not found' } }), { status: 404, headers: { 'Content-Type': 'application/json' } });
+    return new Response(JSON.stringify({ error: { code: 'NOT_FOUND', message: 'Job not found', request_id: crypto.randomUUID().slice(0, 8) } }), { status: 404, headers: { 'Content-Type': 'application/json' } });
   }
+
+  // Derive job_id in pelajarin format: <type>-<resource_id>
+  // job.id in DB is "flashcard-<note_id>" or "note-<note_id>" etc. (matches pelajarin)
+  const jobId = job.id;
+  const jobType = job.id.split('-')[0]; // "flashcard" | "note" | "quiz" | "podcast" | "exam"
+  const resultId = job.id.split('-').slice(1).join('-'); // resource UUID
+
+  const buildEvent = (overrides: Record<string, any> = {}) => ({
+    job_id: jobId,
+    type: jobType,
+    user_id: user.id,
+    status: job.status === 'running' ? 'processing' : job.status,
+    result_id: resultId,
+    created_at: job.createdAt.toISOString(),
+    updated_at: new Date().toISOString(),
+    progress: job.progress,
+    ...overrides,
+  });
 
   const stream = new ReadableStream({
     async start(controller) {
       const encoder = new TextEncoder();
-      const emit = (event: string, data: any) => {
-        controller.enqueue(encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
+      const emit = (data: any) => {
+        if (data === '[DONE]') {
+          controller.enqueue(encoder.encode(`data: [DONE]\n\n`));
+        } else {
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify(data)}\n\n`));
+        }
       };
-
-      // Heartbeat
-      const heartbeat = setInterval(() => {
-        try { emit('ping', { t: Date.now() }); } catch {}
-      }, 8000);
 
       // Poll DB every 2s for status changes
       let lastProgress = -1;
@@ -47,9 +65,9 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
         try {
           const current = await db.studyJob.findUnique({ where: { id } });
           if (!current) {
-            emit('failed', { error: 'Job not found' });
+            emit(buildEvent({ status: 'error', error: { code: 'NOT_FOUND', message: 'Job not found' } }));
+            emit('[DONE]');
             clearInterval(pollInterval);
-            clearInterval(heartbeat);
             controller.close();
             return;
           }
@@ -57,32 +75,48 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
           if (current.progress !== lastProgress || current.status !== lastStatus) {
             lastProgress = current.progress;
             lastStatus = current.status;
-            emit('progress', { progress: current.progress, status: current.status });
+            emit(buildEvent({
+              status: current.status === 'running' ? 'processing' : current.status,
+              progress: current.progress,
+              updated_at: current.updatedAt.toISOString(),
+            }));
           }
 
           if (current.status === 'completed') {
-            emit('completed', { result: current.resultJson ? JSON.parse(current.resultJson) : null });
+            const result = current.resultJson ? JSON.parse(current.resultJson) : null;
+            emit(buildEvent({
+              status: 'completed',
+              progress: 100,
+              updated_at: current.updatedAt.toISOString(),
+              ...(result?.count != null ? { count: result.count } : {}),
+              ...(result ? { result } : {}),
+            }));
+            emit('[DONE]');
             clearInterval(pollInterval);
-            clearInterval(heartbeat);
             controller.close();
           } else if (current.status === 'failed' || current.status === 'timeout' || current.status === 'cancelled') {
-            emit('failed', { error: current.errorMessage || current.status });
+            emit(buildEvent({
+              status: 'error',
+              error: { code: current.status.toUpperCase(), message: current.errorMessage || current.status },
+            }));
+            emit('[DONE]');
             clearInterval(pollInterval);
-            clearInterval(heartbeat);
             controller.close();
           }
-        } catch (e) {
+        } catch {
           // continue polling
         }
       }, 2000);
 
       // Emit initial state
-      emit('progress', { progress: job.progress, status: job.status });
+      emit(buildEvent({
+        status: job.status === 'running' ? 'processing' : job.status,
+        progress: job.progress,
+      }));
 
       // Clean up on abort
       req.signal.addEventListener('abort', () => {
         clearInterval(pollInterval);
-        clearInterval(heartbeat);
         try { controller.close(); } catch {}
       });
     },
