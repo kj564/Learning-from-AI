@@ -1,0 +1,177 @@
+{
+  "connections": [
+    {
+      "url": "wss://app.pelajarin.ai/api/v1/mabar/live?ticket=eyJhbGciOiJIUzI1NiJ9.eyJyb29tIjoiODI0ODY0Y2ItODIwYi00MjAyLWFhY2QtNDQzMjBiZGZjYmQ2IiwicGluIjoiMTgxMTEwIiwicm9sZSI6Imhvc3QiLCJndWVzdCI6ZmFsc2UsIm5hbWUiOiJkdW1teSIsImF2YXRhciI6InBhaSIsInBob3RvIjpudWxsLCJpc3MiOiJwZWxhamFyaW4tbWFiYXIiLCJzdWIiOiI3YzFhOTc0NS1jZTEyLTRhZWItYjlhNy1hNDI4NGFkNGMyMmMiLCJpYXQiOjE3OTY0NjA4NzgsImV4cCI6MTc5NjQ2ODA3OH0.XeWHSGNzz7vxios0pDQN22y2ALeKpvslJNKIUY8VD5E",
+      "id": "6956.7007",
+      "initiator": {
+        "type": "script",
+        "stack": {
+          "callFrames": [
+            {
+              "functionName": "h",
+              "scriptId": "660",
+              "url": "https://app.pelajarin.ai/assets/types-Cy1E9eb5.js",
+              "lineNumber": 0,
+              "columnNumber": 313
+            },
+            {
+              "functionName": "a",
+              "scriptId": "660",
+              "url": "https://app.pelajarin.ai/assets/types-Cy1E9eb5.js",
+              "lineNumber": 0,
+              "columnNumber": 1521
+            },
+            {
+              "functionName": "o",
+              "scriptId": "661",
+              "url": "https://app.pelajarin.ai/assets/host-y8c8l4Y_.js",
+              "lineNumber": 0,
+              "columnNumber": 642
+            },
+            {
+              "functionName": "c",
+              "scriptId": "661",
+              "url": "https://app.pelajarin.ai/assets/host-y8c8l4Y_.js",
+              "lineNumber": 0,
+              "columnNumber": 1129
+            },
+            {
+              "functionName": "",
+              "scriptId": "1054",
+              "url": "https://app.pelajarin.ai/assets/game-header-B9P5Y52v.js",
+              "lineNumber": 0,
+              "columnNumber": 777
+            },
+            {
+              "functionName": "useMemo",
+              "scriptId": "562",
+              "url": "https://app.pelajarin.ai/assets/index-CkRGov8j.js",
+              "lineNumber": 8,
+              "columnNumber": 59847
+            },
+            {
+              "functionName": "e.useMemo",
+              "scriptId": "565",
+              "url": "https://app.pelajarin.ai/assets/jsx-runtime-BTND-Rlb.js",
+              "lineNumber": 0,
+              "columnNumber": 7107
+            },
+            {
+              "functionName": "ne",
+              "scriptId": "1054",
+              "url": "https://app.pelajarin.ai/assets/game-header-B9P5Y52v.js",
+              "lineNumber": 0,
+              "columnNumber": 772
+            },
+            {
+              "functionName": "Cr",
+              "scriptId": "1053",
+              "url": "https://app.pelajarin.ai/assets/mabar.host._pin-DP72D9Me.js",
+              "lineNumber": 2,
+              "columnNumber": 79615
+            },
+            {
+              "functionName": "wo",
+              "scriptId": "562",
+              "url": "https://app.pelajarin.ai/assets/index-CkRGov8j.js",
+              "lineNumber": 8,
+              "columnNumber": 47527
+            },
+            {
+              "functionName": "gc",
+              "scriptId": "562",
+              "url": "https://app.pelajarin.ai/assets/index-CkRGov8j.js",
+              "lineNumber": 8,
+              "columnNumber": 69988
+            },
+            {
+              "functionName": "Nc",
+              "scriptId": "562",
+              "url": "https://app.pelajarin.ai/assets/index-CkRGov8j.js",
+              "lineNumber": 8,
+              "columnNumber": 80256
+            },
+            {
+              "functionName": "Mu",
+              "scriptId": "562",
+              "url": "https://app.pelajarin.ai/assets/index-CkRGov8j.js",
+              "lineNumber": 8,
+              "columnNumber": 115603
+            },
+            {
+              "functionName": "ku",
+              "scriptId": "562",
+              "url": "https://app.pelajarin.ai/assets/index-CkRGov8j.js",
+              "lineNumber": 8,
+              "columnNumber": 114686
+            },
+            {
+              "functionName": "Ou",
+              "scriptId": "562",
+              "url": "https://app.pelajarin.ai/assets/index-CkRGov8j.js",
+              "lineNumber": 8,
+              "columnNumber": 114525
+            },
+            {
+              "functionName": "gu",
+              "scriptId": "562",
+              "url": "https://app.pelajarin.ai/assets/index-CkRGov8j.js",
+              "lineNumber": 8,
+              "columnNumber": 111046
+            },
+            {
+              "functionName": "ld",
+              "scriptId": "562",
+              "url": "https://app.pelajarin.ai/assets/index-CkRGov8j.js",
+              "lineNumber": 8,
+              "columnNumber": 123030
+            },
+            {
+              "functionName": "id",
+              "scriptId": "562",
+              "url": "https://app.pelajarin.ai/assets/index-CkRGov8j.js",
+              "lineNumber": 8,
+              "columnNumber": 121590
+            },
+            {
+              "functionName": "od",
+              "scriptId": "562",
+              "url": "https://app.pelajarin.ai/assets/index-CkRGov8j.js",
+              "lineNumber": 8,
+              "columnNumber": 121864
+            },
+            {
+              "functionName": "",
+              "scriptId": "562",
+              "url": "https://app.pelajarin.ai/assets/index-CkRGov8j.js",
+              "lineNumber": 8,
+              "columnNumber": 123083
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "frames": [
+    {
+      "direction": "recv",
+      "data": "{\"type\":\"room\",\"room\":{\"id\":\"824864cb-820b-4202-aacd-44320bdfcbd6\",\"pin\":\"181110\",\"hostId\":\"7c1a9745-ce12-4aeb-b9a7-a4284ad4c22c\",\"quiz\":{\"id\":\"295fc1db-0d44-482d-918c-c275b649b7eb\",\"versionId\":\"37820502-52ed-498b-9bb4-593444e50dab\",\"title\":\"Bilangan Bulat dan Bilangan Rasional: Dari Konsep Dasar hingga Operasi Hitung\",\"subject\":\"Matematika\",\"cover\":\"https://cdn.pelajarin.ai/files/owned/f1c90cab-c482-4dbb-82dd-fcbcc22b8448/mabar-images/36c0884a-e44f-47e9-bc9d-0c061d612637.webp\",\"questions\":[{\"id\":\"hidden-0\",\"type\":\"mc\",\"prompt\":\"\",\"options\":[],\"correctOptionId\":null,\"acceptedAnswers\":[],\"slider\":null,\"image\":null},{\"id\":\"hidden-1\",\"type\":\"mc\",\"prompt\":\"\",\"options\":[],\"correctOptionId\":null,\"acceptedAnswers\":[],\"slider\":null,\"image\":null},{\"id\":\"hidden-2\",\"type\":\"mc\",\"prompt\":\"\",\"options\":[],\"correctOptionId\":null,\"acceptedAnswers\":[],\"slider\":null,\"image\":null},{\"id\":\"hidden-3\",\"type\":\"mc\",\"prompt\":\"\",\"options\":[],\"correctOptionId\":null,\"acceptedAnswers\":[],\"slider\":null,\"image\":null},"
+    },
+    {
+      "direction": "recv",
+      "data": "{\"type\":\"you.joined\",\"playerId\":\"7c1a9745-ce12-4aeb-b9a7-a4284ad4c22c\"}"
+    },
+    {
+      "direction": "recv",
+      "data": "{\"type\":\"room\",\"room\":{\"id\":\"824864cb-820b-4202-aacd-44320bdfcbd6\",\"pin\":\"181110\",\"hostId\":\"7c1a9745-ce12-4aeb-b9a7-a4284ad4c22c\",\"quiz\":{\"id\":\"295fc1db-0d44-482d-918c-c275b649b7eb\",\"versionId\":\"37820502-52ed-498b-9bb4-593444e50dab\",\"title\":\"Bilangan Bulat dan Bilangan Rasional: Dari Konsep Dasar hingga Operasi Hitung\",\"subject\":\"Matematika\",\"cover\":\"https://cdn.pelajarin.ai/files/owned/f1c90cab-c482-4dbb-82dd-fcbcc22b8448/mabar-images/36c0884a-e44f-47e9-bc9d-0c061d612637.webp\",\"questions\":[{\"id\":\"hidden-0\",\"type\":\"mc\",\"prompt\":\"\",\"options\":[],\"correctOptionId\":null,\"acceptedAnswers\":[],\"slider\":null,\"image\":null},{\"id\":\"hidden-1\",\"type\":\"mc\",\"prompt\":\"\",\"options\":[],\"correctOptionId\":null,\"acceptedAnswers\":[],\"slider\":null,\"image\":null},{\"id\":\"hidden-2\",\"type\":\"mc\",\"prompt\":\"\",\"options\":[],\"correctOptionId\":null,\"acceptedAnswers\":[],\"slider\":null,\"image\":null},{\"id\":\"hidden-3\",\"type\":\"mc\",\"prompt\":\"\",\"options\":[],\"correctOptionId\":null,\"acceptedAnswers\":[],\"slider\":null,\"image\":null},"
+    },
+    {
+      "direction": "sent",
+      "data": "{\"type\":\"ping\"}"
+    },
+    {
+      "direction": "recv",
+      "data": "{\"type\":\"pong\",\"serverNow\":1796461093522}"
+    }
+  ]
+}
