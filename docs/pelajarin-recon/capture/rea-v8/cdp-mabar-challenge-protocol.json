@@ -1,0 +1,47 @@
+[
+  {
+    "url": "https://app.pelajarin.ai/api/v1/mabar/challenges/runs/5c7a4618-7e61-4891-8d4a-0921b4e1fb48/next",
+    "method": "POST",
+    "post_data": "{\"token\":\"SF6cT4aASvXu0CTB8MDjtRyKO37UtNyD\"}",
+    "requestId": "6956.8346",
+    "status": 200,
+    "mime": "application/json",
+    "body": "{\"data\":{\"done\":false,\"step\":{\"runId\":\"5c7a4618-7e61-4891-8d4a-0921b4e1fb48\",\"token\":\"SF6cT4aASvXu0CTB8MDjtRyKO37UtNyD\",\"playerId\":\"7c1a9745-ce12-4aeb-b9a7-a4284ad4c22c\",\"index\":2,\"total\":5,\"seconds\":20,\"question\":{\"id\":\"5c0aea54-d4a9-4a39-a75e-a52298159e3a\",\"type\":\"mc\",\"prompt\":\"Hasil dari 0,12 \u00f7 0,4 adalah...\",\"image\":null,\"options\":[{\"id\":\"8de3dc59-d098-4c89-80ea-89744ad29a20\",\"text\":\"0,3\",\"image\":null},{\"id\":\"385a2b6d-f96a-4e66-abb9-92ef48c46f54\",\"text\":\"0,48\",\"image\":null},{\"id\":\"fc956adb-e731-431f-9bee-b0a923f0e21c\",\"text\":\"0,03\",\"image\":null},{\"id\":\"66ef5189-ef28-41e9-8f9a-0c7b9e9328c4\",\"text\":\"3\",\"image\":null}],\"correctOptionId\":null,\"acceptedAnswers\":[],\"slider\":null},\"serverNow\":1796461418465}}}"
+  },
+  {
+    "url": "https://app.pelajarin.ai/api/v1/mabar/challenges/qawebep",
+    "method": "GET",
+    "post_data": "",
+    "requestId": "6956.8354",
+    "status": 200,
+    "mime": "application/json",
+    "body": "{\"data\":{\"code\":\"qawebep\",\"title\":\"Bilangan Bulat dan Bilangan Rasional: Dari Konsep Dasar hingga Operasi Hitung\",\"subject\":\"Matematika\",\"questionCount\":5,\"cover\":\"https://cdn.pelajarin.ai/files/owned/f1c90cab-c482-4dbb-82dd-fcbcc22b8448/mabar-images/36c0884a-e44f-47e9-bc9d-0c061d612637.webp\",\"hostName\":\"dummy\",\"secondsPerQuestion\":20,\"createdAt\":1796461345534,\"expiresAt\":1796720545518,\"entries\":[]}}"
+  },
+  {
+    "url": "https://app.pelajarin.ai/api/v1/mabar/challenges/runs/5c7a4618-7e61-4891-8d4a-0921b4e1fb48/answer",
+    "method": "POST",
+    "post_data": "{\"token\":\"SF6cT4aASvXu0CTB8MDjtRyKO37UtNyD\",\"value\":\"8de3dc59-d098-4c89-80ea-89744ad29a20\"}",
+    "requestId": "6956.8355",
+    "status": 200,
+    "mime": "application/json",
+    "body": "{\"data\":{\"index\":2,\"answer\":{\"value\":\"8de3dc59-d098-4c89-80ea-89744ad29a20\",\"correct\":true,\"points\":786,\"ms\":8548},\"question\":{\"id\":\"5c0aea54-d4a9-4a39-a75e-a52298159e3a\",\"type\":\"mc\",\"prompt\":\"Hasil dari 0,12 \u00f7 0,4 adalah...\",\"image\":null,\"options\":[{\"id\":\"8de3dc59-d098-4c89-80ea-89744ad29a20\",\"text\":\"0,3\",\"image\":null},{\"id\":\"385a2b6d-f96a-4e66-abb9-92ef48c46f54\",\"text\":\"0,48\",\"image\":null},{\"id\":\"fc956adb-e731-431f-9bee-b0a923f0e21c\",\"text\":\"0,03\",\"image\":null},{\"id\":\"66ef5189-ef28-41e9-8f9a-0c7b9e9328c4\",\"text\":\"3\",\"image\":null}],\"correctOptionId\":\"8de3dc59-d098-4c89-80ea-89744ad29a20\",\"acceptedAnswers\":[],\"slider\":null},\"score\":786,\"streak\":1,\"last\":false}}"
+  },
+  {
+    "url": "https://app.pelajarin.ai/api/v1/mabar/challenges/runs/5c7a4618-7e61-4891-8d4a-0921b4e1fb48/next",
+    "method": "POST",
+    "post_data": "{\"token\":\"SF6cT4aASvXu0CTB8MDjtRyKO37UtNyD\"}",
+    "requestId": "6956.8361",
+    "status": 200,
+    "mime": "application/json",
+    "body": "{\"data\":{\"done\":false,\"step\":{\"runId\":\"5c7a4618-7e61-4891-8d4a-0921b4e1fb48\",\"token\":\"SF6cT4aASvXu0CTB8MDjtRyKO37UtNyD\",\"playerId\":\"7c1a9745-ce12-4aeb-b9a7-a4284ad4c22c\",\"index\":3,\"total\":5,\"seconds\":20,\"question\":{\"id\":\"0596a67a-562f-4b70-a9e7-b2a28b123681\",\"type\":\"mc\",\"prompt\":\"Untuk membandingkan 3/5 dengan 6/12, langkah yang paling tepat adalah...\",\"image\":null,\"options\":[{\"id\":\"1f9e8d25-0fa0-4513-b20a-1c407d864ef0\",\"text\":\"Mengubah kedua pecahan menjadi persen dengan mengalikan pembilang saja\",\"image\":null},{\"id\":\"d7693334-2e75-4bf2-a427-bc192cc4c9c3\",\"text\":\"Membalik kedua pecahan lalu membandingkan penyebutnya dari yang terkecil\",\"image\":null},{\"id\":\"bdf3a282-42f8-4039-aa1b-c93ca1c81008\",\"text\":\"Membandingkan pembilang dan penyebut secara langsung karena 6 lebih besar daripada 3\",\"image\":null},{\"id\":\"1464b3c9-273c-4b04-a667-467f103360e8\",\"text\":\"Menyamakan penyebut kedua pecahan menjadi 60, lalu membandingkan pembilang 36 dengan 30\",\"image\":null}],\"correctOptionId\":null,\"acceptedAnswers\":[],\"slider\":null},\"serverNow\":1796461435585}}}"
+  },
+  {
+    "url": "https://app.pelajarin.ai/api/v1/mabar/challenges/qawebep",
+    "method": "GET",
+    "post_data": "",
+    "requestId": "6956.8369",
+    "status": 200,
+    "mime": "application/json",
+    "body": "{\"data\":{\"code\":\"qawebep\",\"title\":\"Bilangan Bulat dan Bilangan Rasional: Dari Konsep Dasar hingga Operasi Hitung\",\"subject\":\"Matematika\",\"questionCount\":5,\"cover\":\"https://cdn.pelajarin.ai/files/owned/f1c90cab-c482-4dbb-82dd-fcbcc22b8448/mabar-images/36c0884a-e44f-47e9-bc9d-0c061d612637.webp\",\"hostName\":\"dummy\",\"secondsPerQuestion\":20,\"createdAt\":1796461345534,\"expiresAt\":1796720545518,\"entries\":[]}}"
+  }
+]
