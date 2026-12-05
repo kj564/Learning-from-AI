@@ -1,0 +1,10 @@
+[
+  {
+    "url": "https://app.pelajarin.ai/api/v1/jobs/flashcard-2c6a9c02-d6cf-4532-a84a-af05076e6aa2/stream",
+    "method": "GET",
+    "requestId": "6956.9390",
+    "status": 200,
+    "mime": "text/event-stream",
+    "body": "data: {\"job_id\":\"flashcard-2c6a9c02-d6cf-4532-a84a-af05076e6aa2\",\"type\":\"flashcard\",\"user_id\":\"7c1a9745-ce12-4aeb-b9a7-a4284ad4c22c\",\"status\":\"processing\",\"result_id\":\"2c6a9c02-d6cf-4532-a84a-af05076e6aa2\",\"created_at\":\"2026-12-05T09:08:35.944Z\",\"updated_at\":\"2026-12-05T09:08:35.948Z\",\"progress\":5}\n\ndata: {\"job_id\":\"flashcard-2c6a9c02-d6cf-4532-a84a-af05076e6aa2\",\"type\":\"flashcard\",\"user_id\":\"7c1a9745-ce12-4aeb-b9a7-a4284ad4c22c\",\"status\":\"processing\",\"result_id\":\"2c6a9c02-d6cf-4532-a84a-af05076e6aa2\",\"created_at\":\"2026-12-05T09:08:35.944Z\",\"updated_at\":\"2026-12-05T09:08:42.432Z\",\"progress\":95}\n\ndata: {\"job_id\":\"flashcard-2c6a9c02-d6cf-4532-a84a-af05076e6aa2\",\"type\":\"flashcard\",\"user_id\":\"7c1a9745-ce12-4aeb-b9a7-a4284ad4c22c\",\"status\":\"completed\",\"result_id\":\"2c6a9c02-d6cf-4532-a84a-af05076e6aa2\",\"created_at\":\"2026-12-05T09:08:35.944Z\",\"updated_at\":\"2026-12-05T09:08:42.436Z\",\"progress\":100,\"count\":5}\n\ndata: [DONE]\n\n"
+  }
+]
