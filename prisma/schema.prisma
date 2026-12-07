@@ -935,3 +935,75 @@ model MabarRoom {
   @@index([hostId])
   @@index([state])
 }
+
+// === Social Proof Unlock System (per pelajarin RECON-DEEP-v12 §4) ===
+// Free users unlock premium features by following on social media + submitting screenshot proof.
+
+model FollowTarget {
+  id          String   @id @default(cuid())
+  // What feature/note this target unlocks
+  feature     String   // voice | podcast | exam_prediction | note | lesson
+  resourceId  String?  // note_id/lesson_id if feature is note/lesson
+  // Social platform to follow
+  platform    String   @default("tiktok") // tiktok | instagram | linkedin
+  handle      String   // e.g. @bimo.id
+  followUrl   String   // https://tiktok.com/@bimo.id
+  // Coins: user earns coins by submitting proofs. ≤5 = open, >15 = pro, else = followable
+  coinsRequired Int    @default(1)  // coins needed to unlock this target
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  proofs      FollowProof[]
+}
+
+model FollowProof {
+  id          String   @id @default(cuid())
+  userId      String
+  targetId    String
+  target      FollowTarget @relation(fields: [targetId], references: [id], onDelete: Cascade)
+  feature     String   // which feature this proof unlocks
+  // Screenshot of social media follow
+  proofUrl    String   // stored on CDN
+  // Status: pending (review) | accepted (unlocked) | rejected
+  status      String   @default("accepted") // auto-accept in dev; manual review in prod
+  rejectReason String?
+  // Which note/lesson this unlocks (if applicable)
+  lessonId    String?
+  noteId      String?
+  createdAt   DateTime @default(now())
+  reviewedAt  DateTime?
+
+  @@index([userId])
+  @@index([targetId])
+  @@index([status])
+}
+
+model UserCoins {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  coins       Int      @default(0)  // earned by submitting proofs
+  // Track: each accepted proof = +1 coin. 5 coins = open, 15 coins = pro threshold
+  updatedAt   DateTime @updatedAt
+}
+
+// === A/B Testing (per pelajarin RECON-DEEP-v12 §3.3) ===
+model Experiment {
+  id          String   @id @default(cuid())
+  testKey     String   @unique  // e.g. "onboarding-flow-2026-q4"
+  name        String
+  active      Boolean  @default(true)
+  variantsJson String  @default("[]") // JSON: ["control", "v3", ...]
+  createdAt   DateTime @default(now())
+}
+
+model ExperimentAssignment {
+  id          String   @id @default(cuid())
+  testKey     String
+  unitId      String   // user ID or anonymous unit ID
+  variant     String   // assigned variant
+  exposed     Boolean  @default(false)  // exposure tracked?
+  createdAt   DateTime @default(now())
+
+  @@unique([testKey, unitId])
+  @@index([testKey])
+}
