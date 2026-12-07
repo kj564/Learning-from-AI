@@ -13,12 +13,20 @@
  *   PATCH /notes/{id}/summary      → PATCH /api/v1/notes/{id}
  *   GET  /notes/{id}/mindmap       → GET  /api/v1/notes/{id} (chapters)
  *   GET  /notes/{id}/source        → GET  /api/v1/notes/{id} (files)
- *   GET  /notes/{id}/documents     → GET  /api/v1/documents
+ *   GET  /notes/{id}/documents     → GET  /api/v1/notes/{id}/documents (per-note, NOT the global list)
  *   GET  /notes/{id}/quizzes       → GET  /api/v1/notes/{id}/quizzes
  *   POST /notes/{id}/quizzes/generate → POST /api/v1/notes/{id}/quizzes
  *   GET  /notes/{id}/flashcards    → GET  /api/v1/notes/{id}/flashcards
  *   POST /notes/{id}/flashcards/generate → POST /api/v1/notes/{id}/flashcards
  *   POST /notes/{id}/flashcards    → POST /api/v1/notes/{id}/flashcards
+ *   PATCH/DELETE /flashcards/{id}  → PATCH/DELETE /api/v1/flashcards/{id} (per-id route)
+ *   GET  /chapters/{id}            → GET  /api/v1/chapters/{id}
+ *   GET  /chapters/{id}/steps      → GET  /api/v1/chapters/{id}/steps
+ *   POST /chapters/{id}/steps/{stepId}/answer → POST /api/v1/chapters/{id}/steps/{stepId}/answer
+ *   POST /chapters/{id}/complete   → POST /api/v1/chapters/{id}/complete
+ *   POST /chapters/{id}/generate   → POST /api/v1/chapters/{id}/generate
+ *   (unknown /chapters/{id}/* sub-paths fail explicitly with 404 — they
+ *   used to be silently misrouted to /api/v1/notes/{chapterId})
  *   GET  /folders                  → GET  /api/v1/folders
  *   GET  /gamification             → GET  /api/v1/gamification
  *   GET  /gamification/hub         → GET  /api/v1/gamification/hub
@@ -61,8 +69,13 @@ async function proxy(req: NextRequest, paramsPromise: Promise<{ path: string[] }
   const pelajarinPath = '/' + path.join('/');
   const searchParams = new URL(req.url).searchParams;
 
-  // Map pelajarin v2 path → Bimo v1 path
+  // Map pelajarin v2 path → Bimo v1 path (null = no correct target: 404)
   const v1Path = mapPath(pelajarinPath, method);
+  if (v1Path === null) {
+    return new NextResponse(JSON.stringify({
+      error: { code: 'NOT_FOUND', message: `No v1 route for ${method} ${pelajarinPath}`, request_id: 'proxy' },
+    }), { status: 404, headers: { 'Content-Type': 'application/json' } });
+  }
   const targetUrl = new URL(v1Path, req.url);
   // Copy query params
   searchParams.forEach((v, k) => targetUrl.searchParams.set(k, v));
@@ -95,7 +108,7 @@ async function proxy(req: NextRequest, paramsPromise: Promise<{ path: string[] }
   });
 }
 
-function mapPath(pelajarinPath: string, method: string): string {
+function mapPath(pelajarinPath: string, method: string): string | null {
   // Direct passthrough for gamification + profile
   if (pelajarinPath.startsWith('/gamification')) return `/api/v1${pelajarinPath}`;
   if (pelajarinPath.startsWith('/profile')) return `/api/v1${pelajarinPath}`;
@@ -113,7 +126,7 @@ function mapPath(pelajarinPath: string, method: string): string {
     if (sub === '/summary') return `/api/v1/notes/${noteId}`;
     if (sub === '/mindmap') return `/api/v1/notes/${noteId}`;
     if (sub === '/source') return `/api/v1/notes/${noteId}`;
-    if (sub === '/documents') return '/api/v1/documents';
+    if (sub === '/documents') return `/api/v1/notes/${noteId}/documents`;
     if (sub === '/cover') return `/api/v1/notes/${noteId}`;
     if (sub === '/quizzes') return `/api/v1/notes/${noteId}/quizzes`;
     if (sub === '/quizzes/generate') return `/api/v1/notes/${noteId}/quizzes`;
@@ -122,17 +135,29 @@ function mapPath(pelajarinPath: string, method: string): string {
     if (sub === '/flashcards' && method === 'POST') return `/api/v1/notes/${noteId}/flashcards`;
   }
 
-  // Flashcards (individual)
+  // Flashcards (individual) — per-id route, NOT the note's list route.
+  // (Used to map to /api/v1/notes/{flashcardId}/flashcards: the flashcard
+  // id was treated as a note id, so PATCH/DELETE never reached the card.)
   const flashMatch = pelajarinPath.match(/^\/flashcards\/([^/]+)$/);
-  if (flashMatch) return `/api/v1/notes/${flashMatch[1]}/flashcards`;
+  if (flashMatch) return `/api/v1/flashcards/${flashMatch[1]}`;
 
   // Folders
   if (pelajarinPath === '/folders') return '/api/v1/folders';
 
-  // Chapters (map to note detail — chapters are embedded in note response)
+  // Chapters — real chapter routes, NOT /api/v1/notes/{chapterId}.
+  // (Used to map every /chapters/{id}/* to the note detail of the chapter
+  // id, so steps/answer/generate/complete never worked.)
   const chapMatch = pelajarinPath.match(/^\/chapters\/([^/]+)(\/.*)?$/);
   if (chapMatch) {
-    return `/api/v1/notes/${chapMatch[1]}`;
+    const chapterId = chapMatch[1];
+    const sub = chapMatch[2];
+    if (!sub) return `/api/v1/chapters/${chapterId}`;
+    if (sub === '/steps') return `/api/v1/chapters/${chapterId}/steps`;
+    if (/^\/steps\/[^/]+\/answer$/.test(sub)) return `/api/v1/chapters/${chapterId}${sub}`;
+    if (sub === '/complete') return `/api/v1/chapters/${chapterId}/complete`;
+    if (sub === '/generate') return `/api/v1/chapters/${chapterId}/generate`;
+    // Unknown chapter sub-path: fail explicitly instead of misrouting.
+    return null;
   }
 
   // Default: try v1 passthrough

@@ -40,6 +40,8 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import Markdown from '@/components/librechat/Markdown';
+import { updateFlashcard } from '@/lib/pelajarin-api';
+import { describeInterval, parseStoredState } from '@/lib/fsrs';
 import { MindmapView } from '@/components/librechat/MindmapView';
 import { PricingModal } from '@/components/librechat/PricingModal';
 import { OnboardingModal, shouldShowOnboarding } from '@/components/librechat/OnboardingModal';
@@ -1177,11 +1179,33 @@ function QuizTab({ noteId }: { noteId: string }) {
 // === Tab 5: Flashcard — COPY PASTE 1:1 from tab-flashcard.html ===
 // perspective-[1000px] flip card, front bg-surface / back bg-primary-light/40,
 // border-2 border-border shadow-[0_4px_0_var(--color-border)], controls bg-neutral.
+// FSRS review (grade buttons + due-first order) is a Bimo addition on top
+// of the capture: the captured tab had no grading UI at all.
+
+// FSRS: review due cards first — never-reviewed, then overdue, then
+// not-yet-due ordered by next review time.
+function sortDueFirst(cards: any[]): any[] {
+  const now = Date.now();
+  const rank = (c: any): [number, number] => {
+    const st = parseStoredState(c.fsrs_state);
+    if (!st) return [0, 0];
+    const due = Date.parse(st.nextReview);
+    if (!Number.isFinite(due)) return [0, 0];
+    return due <= now ? [1, due] : [2, due];
+  };
+  return [...cards].sort((a, b) => {
+    const [ra, ta] = rank(a);
+    const [rb, tb] = rank(b);
+    return ra - rb || ta - tb;
+  });
+}
+
 function FlashcardTab({ noteId }: { noteId: string }) {
   const [cards, setCards] = useState<any[]>([]);
   const [flipped, setFlipped] = useState(false);
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
+  const [grading, setGrading] = useState(false);
   const [currentCard, setCurrentCard] = useState(0);
 
   async function loadCards() {
@@ -1189,7 +1213,7 @@ function FlashcardTab({ noteId }: { noteId: string }) {
     try {
       const res = await fetch(`/api/v1/notes/${noteId}/flashcards`);
       const d = await res.json();
-      setCards(d.data || []);
+      setCards(sortDueFirst(d.data || []));
     } catch {} finally { setLoading(false); }
   }
   useEffect(() => { loadCards(); }, [noteId]);
@@ -1223,6 +1247,23 @@ function FlashcardTab({ noteId }: { noteId: string }) {
   // Single-card-per-screen flip view — COPY PASTE classes from tab-flashcard.html
   const card = cards[currentCard];
   const total = cards.length;
+
+  // FSRS review: grade the visible card (Lupa/Susah/Bisa/Gampang →
+  // Again/Hard/Good/Easy) via PATCH /flashcards/{id}, then advance.
+  async function review(gradeLabel: 'Lupa' | 'Susah' | 'Bisa' | 'Gampang') {
+    if (grading) return;
+    setGrading(true);
+    try {
+      const d: any = await updateFlashcard(card.id, { grade: gradeLabel });
+      const st = parseStoredState(d?.data?.fsrs_state ?? d?.fsrs_state);
+      toast.success(st ? `Dijadwalkan ulang: lagi ${describeInterval(st)}.` : 'Penilaian tersimpan.');
+      setFlipped(false);
+      if (currentCard < total - 1) setCurrentCard((prev) => prev + 1);
+      else { setCurrentCard(0); loadCards(); }
+    } catch {
+      toast.error('Gagal menyimpan penilaian');
+    } finally { setGrading(false); }
+  }
 
   return (
     <div className="mx-auto w-full max-w-[1120px] px-[clamp(28px,5vw,72px)] pb-20 pt-8 max-lg:px-5 max-lg:pb-[72px]">
@@ -1274,6 +1315,28 @@ function FlashcardTab({ noteId }: { noteId: string }) {
                   Next<svg font-size="16" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="inline-block shrink-0"><path d="M10.84 3.13a.5.5 0 0 0-.68.74l6.17 5.63H2.5a.5.5 0 0 0 0 1h13.83l-6.17 5.63a.5.5 0 0 0 .68.74l6.91-6.32a.75.75 0 0 0 0-1.1l-6.91-6.32Z" /></svg>
                 </button>
               </div>
+
+              {/* FSRS grade buttons — Bimo addition (not in the 1:1 capture):
+                  shown once the answer is visible; grades the card and
+                  schedules the next review. */}
+              {flipped && (
+                <div className="mt-1">
+                  <p className="mb-2 text-center text-xs font-medium text-text-muted">Seberapa ingat kamu?</p>
+                  <div className="grid grid-cols-4 gap-2">
+                    {([
+                      ['Lupa', 'bg-red-500/15 text-red-600 hover:bg-red-500/25 dark:text-red-400'],
+                      ['Susah', 'bg-amber-500/15 text-amber-600 hover:bg-amber-500/25 dark:text-amber-400'],
+                      ['Bisa', 'bg-green-500/15 text-green-600 hover:bg-green-500/25 dark:text-green-400'],
+                      ['Gampang', 'bg-sky-500/15 text-sky-600 hover:bg-sky-500/25 dark:text-sky-400'],
+                    ] as const).map(([label, cls]) => (
+                      <button key={label} type="button" disabled={grading} onClick={() => review(label)}
+                        className={`inline-flex h-11 items-center justify-center rounded-xl px-2 font-heading text-sm font-bold transition-all disabled:opacity-50 ${cls}`}>
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>

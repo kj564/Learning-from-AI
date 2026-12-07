@@ -112,6 +112,43 @@ JSON saja, tanpa teks lain.`;
 }
 
 // ============================================================
+// Single-chapter generation — rewrite one chapter from note source text.
+// Powers POST /api/v1/chapters/[id]/generate.
+// ============================================================
+
+export async function generateChapterContent(
+  noteTitle: string,
+  chapterTitle: string,
+  sourceText: string,
+): Promise<string> {
+  const zai = await ZAI.create();
+  const text = truncateForLLM(sourceText, 20000);
+
+  const prompt = `Anda adalah Bimo, AI tutor untuk siswa Indonesia. Berikut adalah materi dari catatan berjudul "${noteTitle}".
+
+Materi:
+${text}
+
+Tugas: Tulis ulang isi untuk bab berjudul "${chapterTitle}" dalam bahasa Indonesia, berdasarkan materi di atas saja. Format markdown, 200-400 kata. Jelaskan konsep dengan jelas, beri contoh bila relevan.
+
+Output dalam format JSON persis seperti ini:
+{
+  "content": "Isi bab dalam markdown..."
+}
+
+Jangan tambahkan teks di luar JSON. Output JSON saja.`;
+
+  const response = await zai.chat.completions.create({
+    model: 'glm-4-flash',
+    messages: [{ role: 'user', content: prompt }],
+  });
+
+  const rawContent = response?.choices?.[0]?.message?.content || '';
+  const parsed = parseJSONResponse(rawContent, { content: '' });
+  return typeof parsed.content === 'string' ? parsed.content : '';
+}
+
+// ============================================================
 // Flashcard generation — Q/A pairs from text
 // ============================================================
 
