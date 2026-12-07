@@ -27,9 +27,39 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   const hasMore = quizzes.length > limit;
   const items = hasMore ? quizzes.slice(0, limit) : quizzes;
   return setDevUserCookie(successWithPagination(
-    items.map(q => ({ id: q.id, title: q.title, question_count: q.questions.length, questions: q.questions.map(qs => ({ id: qs.id, type: qs.type, question: qs.question, options: qs.optionsJson ? JSON.parse(qs.optionsJson) : null, answer: qs.answer, explanation: qs.explanation, hint: qs.hint, difficulty: qs.difficulty, xp: qs.xp })) })),
+    items.map(q => ({ id: q.id, title: q.title, question_count: q.questions.length, questions: q.questions.map(qs => serializeQuestion(qs)) })),
     cursorPaginationMeta(hasMore ? items[items.length - 1].id : null, limit),
   ), user.id);
+}
+
+/**
+ * Serialize a Question row.
+ *
+ * SA questions have no options: their grading keywords are stored JSON-encoded
+ * in `optionsJson` until the staged `keywordsJson` column is activated
+ * (see prisma/schema.prisma — needs `prisma generate` + `db push`).
+ * For SA we expose them as `keywords` and return `options: null`.
+ */
+function serializeQuestion(qs: {
+  id: string; type: string; question: string; optionsJson: string | null;
+  answer: string; explanation: string | null; hint: string | null;
+  difficulty: string; xp: number;
+}) {
+  const isSa = qs.type === 'sa';
+  let parsed: string[] | null = null;
+  try { parsed = qs.optionsJson ? JSON.parse(qs.optionsJson) : null; } catch { parsed = null; }
+  return {
+    id: qs.id,
+    type: qs.type,
+    question: qs.question,
+    options: isSa ? null : parsed,
+    keywords: isSa ? (parsed || []) : undefined,
+    answer: qs.answer,
+    explanation: qs.explanation,
+    hint: qs.hint,
+    difficulty: qs.difficulty,
+    xp: qs.xp,
+  };
 }
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -41,6 +71,13 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
   const body = await req.json().catch(() => ({}));
   const count = body.count || 5;
+  // Short-answer mix: { sa_count: 2 } generates 2 SA + (count - 2) MC.
+  // { types: ['sa'] } generates all-SA; { types: ['mc', 'sa'] } splits evenly.
+  const saCount = typeof body.sa_count === 'number' ? Math.max(0, Math.min(count, body.sa_count))
+    : Array.isArray(body.types) && body.types.includes('sa') && !body.types.includes('mc') ? count
+    : Array.isArray(body.types) && body.types.includes('sa') ? Math.floor(count / 2)
+    : 0;
+  const mcCount = typeof body.mc_count === 'number' ? Math.max(0, body.mc_count) : count - saCount;
 
   // Get text
   let text = note.content || '';
@@ -52,10 +89,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   if (!text.trim()) return setDevUserCookie(error('NO_CONTENT', 'Note has no content.', 400), user.id);
 
   try {
-    const questions = await generateQuiz(text, count);
+    const questions = await generateQuiz(text, count, { mcCount, saCount });
     // Create quiz
     const quiz = await db.quiz.create({ data: { noteId: id, title: `Kuis - ${note.title}` } });
-    // Create questions
+    // Create questions (SA: keywords stored JSON-encoded in optionsJson —
+    // see serializeQuestion() + prisma/schema.prisma `keywordsJson` note).
     for (let i = 0; i < questions.length; i++) {
       const q = questions[i];
       await db.question.create({
@@ -64,7 +102,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
           order: i,
           type: q.type || 'mc',
           question: q.question,
-          optionsJson: q.options ? JSON.stringify(q.options) : null,
+          optionsJson: q.type === 'sa'
+            ? JSON.stringify(q.keywords || [])
+            : (q.options ? JSON.stringify(q.options) : null),
           answer: q.answer,
           explanation: q.explanation || '',
           hint: q.hint || '',
@@ -74,7 +114,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       });
     }
     await db.studyNote.update({ where: { id }, data: { quizCount: 1 } });
-    return setDevUserCookie(success({ id: quiz.id, question_count: questions.length, questions }, 201), user.id);
+    return setDevUserCookie(success({ id: quiz.id, question_count: questions.length, mc_count: mcCount, sa_count: saCount, questions }, 201), user.id);
   } catch (e) {
     return setDevUserCookie(error('GENERATION_FAILED', e instanceof Error ? e.message : String(e), 500), user.id);
   }

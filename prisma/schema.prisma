@@ -468,6 +468,8 @@ model Quiz {
 
   questions Question[]
 
+  attempts QuizAttempt[]
+
   @@index([noteId])
 }
 
@@ -479,8 +481,12 @@ model Question {
   order        Int      @default(0)
   type         String   @default("mc")     // mc | sa
   question     String
-  optionsJson  String?                       // JSON string[] for MC
+  optionsJson  String?                       // JSON string[] for MC; for SA this holds the grading keywords (see note below)
   answer       String
+  // SA grading keywords. STAGED 2026-12-07 (P1 SA+Exam): run
+  // `prisma generate` + `prisma db push` to activate, then move SA keywords
+  // from optionsJson into this column (routes currently read optionsJson).
+  keywordsJson String?
   explanation  String?
   hint         String?
   difficulty   String   @default("medium")   // easy | medium | hard
@@ -491,6 +497,29 @@ model Question {
   createdAt    DateTime @default(now())
 
   @@index([quizId])
+}
+
+// === Quiz attempts (P1 SA+Exam, STAGED 2026-12-07) ===
+// Per-attempt history for complete/reset/progress. NOT yet active: run
+// `prisma generate` + `prisma db push` to create the table, then switch
+// POST /quizzes/[id]/complete to write here (it currently stores the
+// attempt summary in XPEvent metadata so scores stay queryable meanwhile).
+model QuizAttempt {
+  id        String   @id @default(cuid())
+  userId    String
+  quizId    String
+  quiz      Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  score     Float    @default(0) // correct / total
+  correct   Int      @default(0)
+  total     Int      @default(0)
+  xpEarned  Int      @default(0)
+  // Per-question detail (JSON [{question_id, type, correct, score, answer}])
+  answersJson String @default("[]")
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([quizId])
+  @@index([createdAt])
 }
 
 // === Chat sessions (per note, per pelajarin E-AUTH-008) ===
