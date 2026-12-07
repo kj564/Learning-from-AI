@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="Pulau Langit">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#dbeafe"/>
+      <stop offset="1" stop-color="#bfdbfe"/>
+    </linearGradient>
+  </defs>
+  <rect width="160" height="160" fill="url(#sky)"/>
+  <circle cx="122" cy="30" r="15" fill="#ffc700"/>
+  <ellipse cx="38" cy="34" rx="18" ry="7" fill="#ffffff" opacity="0.85"/>
+  <ellipse cx="58" cy="28" rx="13" ry="6" fill="#ffffff" opacity="0.7"/>
+  <ellipse cx="112" cy="62" rx="14" ry="5" fill="#ffffff" opacity="0.6"/>
+  <polygon points="18,118 58,52 98,118" fill="#60a5fa"/>
+  <polygon points="58,52 70,72 46,72" fill="#ffffff" opacity="0.9"/>
+  <polygon points="62,118 112,44 160,118" fill="#1e5fa8"/>
+  <polygon points="112,44 126,66 98,66" fill="#ffffff" opacity="0.9"/>
+  <rect y="118" width="160" height="42" fill="#0c8fc7"/>
+  <path d="M0 130 Q20 122 40 130 T80 130 T120 130 T160 130" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.55"/>
+  <path d="M0 144 Q20 136 40 144 T80 144 T120 144 T160 144" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.35"/>
+</svg>
