@@ -1,0 +1,53 @@
+name: CI
+
+# Basic CI for Learning-from-AI: typecheck + lint + build.
+# NOTE (2026-12-07): this workflow is expected to be RED at first.
+# The repo currently has pre-existing failures (tsc --noEmit: 119 errors,
+# ESLint: 5 errors + 5 warnings, `next build` fails at the TypeScript step)
+# that belong to the separate green-build item. This workflow is correct;
+# the code is not yet green.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  ci:
+    name: CI
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        # bun.lock is committed and in sync with package.json
+        # (verified locally with `bun install --frozen-lockfile --dry-run`),
+        # so a frozen install keeps CI reproducible.
+        run: bun install --frozen-lockfile
+
+      - name: Generate Prisma Client
+        # Required before typecheck/build: src/lib/db.ts imports
+        # @prisma/client, and the client is only generated on demand
+        # (there is no postinstall hook for it in package.json).
+        run: bun run db:generate
+
+      - name: Typecheck
+        run: bun run typecheck
+
+      - name: Lint
+        run: bun run lint
+
+      - name: Build
+        run: bun run build
