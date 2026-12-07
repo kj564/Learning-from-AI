@@ -260,7 +260,13 @@ function AiAside({ noteId, subtitle, messages, input, setInput, streaming, onSen
   );
 }
 
-// Shared SSE stream reader (chat + clarify)
+// Shared SSE stream reader (chat + clarify).
+// Wire format (pelajarin-compatible, per deep-RE §4.1): bare
+// `data: {"content": "..."}` delta lines + terminator `data: [DONE]`,
+// no named `event:` lines, no heartbeat. The clarify endpoint still
+// emits the legacy `event: text-delta` + `data: {"text": ...}` shape,
+// so that is kept as a fallback below — do not remove it unless the
+// clarify route is migrated to the same format.
 async function readSSE(res: Response, onDelta: (full: string) => void): Promise<string> {
   const reader = res.body?.getReader(); const decoder = new TextDecoder();
   let fullText = ''; let buf = '';
@@ -269,10 +275,18 @@ async function readSSE(res: Response, onDelta: (full: string) => void): Promise<
     buf += decoder.decode(value, { stream: true });
     const events = buf.split('\n\n'); buf = events.pop() || '';
     for (const evt of events) {
-      const lines = evt.split('\n'); let eventType = ''; let dataStr = '';
-      for (const line of lines) { if (line.startsWith('event:')) eventType = line.slice(6).trim(); if (line.startsWith('data:')) dataStr = line.slice(5).trim(); }
-      if (!dataStr) continue;
-      try { const data = JSON.parse(dataStr); if (eventType === 'text-delta' && data.text) { fullText += data.text; onDelta(fullText); } } catch {}
+      const lines = evt.split('\n'); let eventType = ''; const dataLines: string[] = [];
+      for (const line of lines) { if (line.startsWith('event:')) eventType = line.slice(6).trim(); else if (line.startsWith('data:')) dataLines.push(line.slice(5).trim()); }
+      for (const dataStr of dataLines) {
+        if (!dataStr) continue;
+        if (dataStr === '[DONE]') return fullText;
+        try {
+          const data = JSON.parse(dataStr);
+          if (typeof data.error === 'string' && data.error) return fullText;
+          const delta = data.content ?? (eventType === 'text-delta' ? data.text : undefined);
+          if (typeof delta === 'string' && delta) { fullText += delta; onDelta(fullText); }
+        } catch {}
+      }
     }
   }
   return fullText;
