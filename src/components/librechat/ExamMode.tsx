@@ -9,7 +9,7 @@
  * SA answers are graded client-side with the same keyword grading the
  * server uses for quiz completion (src/lib/quiz-grading.ts).
  *
- * NOT wired into BimoApp yet — see the integration note in the P1 report.
+ * Wired into BimoApp via BimoExamsView (user menu → Exams → click exam → ExamMode).
  * Usage:
  *   <ExamMode examId={exam.id} durationMinutes={30} onExit={...} />
  *   // or with pre-loaded questions (no fetch):
