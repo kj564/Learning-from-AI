@@ -32,7 +32,7 @@ import {
   Upload, Mic, Video, Send, FileText, Brain, MessageSquare,
   ChevronRight, ChevronDown, ChevronLeft, Loader2, Flame, CheckCircle, ArrowLeft, ArrowUp,
   BookOpen, Layers, Grid3x3, List, ListOrdered, ListTodo, Headphones, StickyNote,
-  Network, FolderOpen, GraduationCap, Plus, Download, FileDown,
+  Network, FolderOpen, GraduationCap, Plus, Download, FileDown, Play,
   Bold, Italic, Underline, Strikethrough, Code, SquareCode,
   Link2, Table, Sigma, Pi, Minus, Undo2, Redo2, Lock, Flag, Maximize2, TextQuote,
   RotateCcw, Star, Trophy, Crown, Sparkles, Volume2,
@@ -47,6 +47,7 @@ import { PricingModal } from '@/components/librechat/PricingModal';
 import { OnboardingModal, shouldShowOnboarding } from '@/components/librechat/OnboardingModal';
 import { GamificationHubModal } from '@/components/librechat/GamificationHubModal';
 import { CelebrationsModal } from '@/components/librechat/CelebrationsModal';
+import { ExamMode, type ExamQuestion } from '@/components/librechat/ExamMode';
 
 // Types
 interface User { id: string; name: string; email: string; plan: string; }
@@ -367,7 +368,7 @@ export function BimoApp() {
   const [usage, setUsage] = useState<Usage | null>(null);
   const [notes, setNotes] = useState<Note[]>([]);
   const [loading, setLoading] = useState(true);
-  const [view, setView] = useState<'dashboard' | 'note'>('dashboard');
+  const [view, setView] = useState<'dashboard' | 'note' | 'exams'>('dashboard');
   const [activeNote, setActiveNote] = useState<Note | null>(null);
   const [activeTab, setActiveTab] = useState<string>('belajar');
   const [pricingOpen, setPricingOpen] = useState(false);
@@ -375,6 +376,10 @@ export function BimoApp() {
   const [gamification, setGamification] = useState<Gamification | null>(null);
   const [hubOpen, setHubOpen] = useState(false);
   const [celebrationsOpen, setCelebrationsOpen] = useState(false);
+  // User menu + Exam mode (P1 continuation)
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [activeExam, setActiveExam] = useState<{ id: string; title: string } | null>(null);
+  const [examQuestions, setExamQuestions] = useState<ExamQuestion[] | null>(null);
 
   // Show onboarding on first visit (once per browser)
   useEffect(() => {
@@ -463,7 +468,32 @@ export function BimoApp() {
           <span className="relative z-10 max-sm:hidden">Upgrade</span>
         </button>
         <div className="relative flex-none">
-          <button type="button" aria-label={user?.name || 'B'} className="grid size-9 translate-y-[2px] place-items-center overflow-hidden rounded-full bg-primary font-heading text-sm font-bold text-text-inverse ring-2 ring-transparent transition hover:ring-border-light">{user?.name?.[0] || 'B'}</button>
+          <button type="button" aria-label={user?.name || 'B'} onClick={() => setUserMenuOpen(o => !o)} className="grid size-9 translate-y-[2px] place-items-center overflow-hidden rounded-full bg-primary font-heading text-sm font-bold text-text-inverse ring-2 ring-transparent transition hover:ring-border-light">{user?.name?.[0] || 'B'}</button>
+          {userMenuOpen && (
+            <>
+              <div className="fixed inset-0 z-40" onClick={() => setUserMenuOpen(false)} />
+              <div className="absolute right-0 top-full z-50 mt-2 w-56 rounded-xl border border-border bg-surface shadow-lg" role="menu">
+                <div className="border-b border-border px-4 py-3">
+                  <div className="text-sm font-semibold text-text-primary">{user?.name || 'Bimo Dev User'}</div>
+                  <div className="truncate text-xs text-text-muted">{user?.email || ''}</div>
+                </div>
+                <button onClick={() => { setUserMenuOpen(false); setView('exams'); }} className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-text-primary hover:bg-surface-tertiary" role="menuitem">
+                  <GraduationCap className="size-4" /> Exams
+                </button>
+                <button onClick={() => { setUserMenuOpen(false); setView('dashboard'); }} className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-text-primary hover:bg-surface-tertiary" role="menuitem">
+                  <FolderOpen className="size-4" /> Folders
+                </button>
+                <button onClick={() => { setUserMenuOpen(false); setView('note'); if (activeNote) setActiveTab('tempel'); }} className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-text-primary hover:bg-surface-tertiary" role="menuitem">
+                  <StickyNote className="size-4" /> Sticky notes
+                </button>
+                <div className="border-t border-border" />
+                <button onClick={() => { setUserMenuOpen(false); toast.info('Sign out — dev mode stays logged in'); }} className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-text-primary hover:bg-surface-tertiary" role="menuitem">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></svg>
+                  Sign out
+                </button>
+              </div>
+            </>
+          )}
         </div>
       </header>
 
@@ -484,6 +514,31 @@ export function BimoApp() {
           <BimoNoteDetail note={activeNote} activeTab={activeTab} usage={usage}
             onUpgrade={() => setPricingOpen(true)}
             onBack={() => { setView('dashboard'); setActiveNote(null); }} />
+        )}
+        {view === 'exams' && (
+          <BimoExamsView
+            onBack={() => setView('dashboard')}
+            onStartExam={async (examId, title) => {
+              // Fetch exam questions via process API
+              try {
+                const res = await fetch(`/api/v1/exams/${examId}/process`, { method: 'POST' });
+                const json = await res.json();
+                if (json.data?.questions) {
+                  setExamQuestions(json.data.questions);
+                  setActiveExam({ id: examId, title });
+                } else {
+                  toast.error('Failed to load exam questions');
+                }
+              } catch { toast.error('Failed to start exam'); }
+            }}
+          />
+        )}
+        {activeExam && examQuestions && (
+          <ExamMode
+            questions={examQuestions}
+            title={activeExam.title}
+            onExit={() => { setActiveExam(null); setExamQuestions(null); }}
+          />
         )}
       </div>
 
@@ -1868,6 +1923,118 @@ function StickyTab() {
                 <p className="break-words text-sm text-text-primary">{n.text}</p>
                 <button type="button" aria-label="Delete sticky" onClick={() => removeSticky(n.id)} className="absolute right-2 top-2 grid size-6 place-items-center rounded-full text-text-muted opacity-0 transition-opacity hover:bg-surface hover:text-error group-hover:opacity-100">&times;</button>
               </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// === BimoExamsView — exam list + create (P1 Exam integration) ===
+function BimoExamsView({ onBack, onStartExam }: { onBack: () => void; onStartExam: (examId: string, title: string) => void }) {
+  const [exams, setExams] = useState<{ id: string; title: string; exam_type: string; status: string; created_at: string }[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [creating, setCreating] = useState(false);
+  const [newTitle, setNewTitle] = useState('');
+
+  useEffect(() => {
+    fetch('/api/v1/exams?page=1&limit=50')
+      .then(r => r.json())
+      .then(j => { setExams(j.data || []); setLoading(false); })
+      .catch(() => setLoading(false));
+  }, []);
+
+  async function createExam() {
+    if (!newTitle.trim()) return;
+    setCreating(true);
+    try {
+      const res = await fetch('/api/v1/exams', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: newTitle.trim(), exam_type: 'quiz' }),
+      });
+      const json = await res.json();
+      if (json.data) {
+        setExams([json.data, ...exams]);
+        setNewTitle('');
+        toast.success('Exam created — click to start');
+      } else {
+        toast.error(json.error?.message || 'Failed to create exam');
+      }
+    } catch { toast.error('Failed to create exam'); }
+    setCreating(false);
+  }
+
+  return (
+    <div className="flex-1 overflow-y-auto" style={{ scrollbarWidth: 'thin' }}>
+      <div className="mx-auto max-w-3xl px-6 py-8">
+        <div className="mb-6 flex items-center justify-between">
+          <div>
+            <button onClick={onBack} className="mb-2 flex items-center gap-1 text-sm text-text-secondary hover:text-text-primary">
+              <ChevronLeft className="size-4" /> Back to dashboard
+            </button>
+            <h1 className="font-heading text-2xl font-bold text-text-primary">Exams</h1>
+            <p className="text-sm text-text-secondary">Assemble questions from your notes into a timed exam.</p>
+          </div>
+        </div>
+
+        {/* Create exam */}
+        <div className="mb-6 rounded-xl border-2 border-border bg-surface p-4">
+          <div className="flex gap-2">
+            <input
+              type="text"
+              value={newTitle}
+              onChange={e => setNewTitle(e.target.value)}
+              onKeyDown={e => { if (e.key === 'Enter') createExam(); }}
+              placeholder="Exam title (e.g. Ujian Biologi Bab 1-3)"
+              className="flex-1 rounded-lg border border-border bg-app px-3 py-2 text-sm text-text-primary outline-none focus:border-primary"
+            />
+            <button
+              onClick={createExam}
+              disabled={creating || !newTitle.trim()}
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-text-inverse transition hover:bg-primary-dark disabled:opacity-50"
+            >
+              {creating ? <Loader2 className="size-4 animate-spin" /> : 'Create'}
+            </button>
+          </div>
+        </div>
+
+        {/* Exam list */}
+        {loading ? (
+          <div className="py-12 text-center"><Loader2 className="mx-auto size-6 animate-spin text-text-muted" /></div>
+        ) : exams.length === 0 ? (
+          <div className="py-12 text-center">
+            <GraduationCap className="mx-auto mb-3 size-12 text-text-muted opacity-40" />
+            <h2 className="font-heading text-lg font-bold text-text-primary">No exams yet</h2>
+            <p className="text-sm text-text-secondary">Create one above to get started.</p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {exams.map(exam => (
+              <button
+                key={exam.id}
+                onClick={() => onStartExam(exam.id, exam.title)}
+                className="group flex w-full items-center justify-between rounded-xl border-2 border-border bg-surface p-4 text-left shadow-[0_4px_0_var(--color-border)] transition-transform hover:-translate-y-0.5"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="grid size-10 place-items-center rounded-lg bg-primary-light text-primary">
+                    <GraduationCap className="size-5" />
+                  </div>
+                  <div>
+                    <div className="font-heading text-base font-bold text-text-primary">{exam.title}</div>
+                    <div className="text-xs text-text-muted">
+                      {exam.exam_type} · {new Date(exam.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${exam.status === 'completed' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}`}>
+                    {exam.status}
+                  </span>
+                  <Play className="size-5 text-primary opacity-0 transition-opacity group-hover:opacity-100" />
+                </div>
+              </button>
             ))}
           </div>
         )}
