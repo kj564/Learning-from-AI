@@ -7,5 +7,5 @@ const eslintConfig = [...nextCoreWebVitals, ...nextTypescript, {
     "react-hooks/exhaustive-deps": "off",
     "react-hooks/set-state-in-effect": "off",
   },
-}, { ignores: ["node_modules/**", ".next/**"] }];
+}, { ignores: ["node_modules/**", ".next/**", "docs/archive/**"] }];
 export default eslintConfig;

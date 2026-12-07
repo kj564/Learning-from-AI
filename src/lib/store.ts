@@ -5,7 +5,7 @@
 
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { Project } from './api';
+import type { AiModelId, Project } from './api';
 
 export interface Conversation {
   id: string;
@@ -127,7 +127,7 @@ interface WorkspaceState {
   sidebarExpanded: boolean;
   showDocumentsPanel: boolean;
   showWorkspace: boolean;
-  workspaceFiles: import('./components/librechat/CodeWorkspace').WorkspaceFile[];
+  workspaceFiles: import('../components/librechat/CodeWorkspace').WorkspaceFile[];
   isMobile: boolean;
   drawerOpen: boolean;
 
@@ -176,8 +176,8 @@ interface WorkspaceState {
   toggleDocumentsPanel: () => void;
   setShowDocumentsPanel: (b: boolean) => void;
   setShowWorkspace: (b: boolean) => void;
-  setWorkspaceFiles: (files: import('./components/librechat/CodeWorkspace').WorkspaceFile[]) => void;
-  addWorkspaceFile: (file: import('./components/librechat/CodeWorkspace').WorkspaceFile) => void;
+  setWorkspaceFiles: (files: import('../components/librechat/CodeWorkspace').WorkspaceFile[]) => void;
+  addWorkspaceFile: (file: import('../components/librechat/CodeWorkspace').WorkspaceFile) => void;
   setIsMobile: (b: boolean) => void;
   setDrawerOpen: (b: boolean) => void;
 

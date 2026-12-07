@@ -11,6 +11,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import type { KnowledgeDocRow } from '@/lib/prisma-types';
 
 export interface KnowledgeDocDTO {
   id: string;
@@ -92,7 +93,7 @@ function extractSnippet(content: string, queryTokens: string[], window = 240): s
 }
 
 export async function GET() {
-  const list = await db.knowledgeDoc.findMany({ orderBy: { updatedAt: 'desc' } });
+  const list: KnowledgeDocRow[] = await db.knowledgeDoc.findMany({ orderBy: { updatedAt: 'desc' } });
   return NextResponse.json({ docs: list.map(toDTO) });
 }
 
@@ -150,7 +151,7 @@ export async function POST(req: NextRequest) {
       const queryTokens = tokenize(query);
       if (queryTokens.length === 0) return NextResponse.json({ query, snippets: [] });
 
-      const allDocs = await db.knowledgeDoc.findMany();
+      const allDocs: KnowledgeDocRow[] = await db.knowledgeDoc.findMany();
       if (allDocs.length === 0) return NextResponse.json({ query, snippets: [] });
 
       const allDocTokens = allDocs.map((d) => tokenize(d.title + ' ' + d.content));

@@ -15,6 +15,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import type { DocumentRow, ProjectRow } from '@/lib/prisma-types';
 
 export interface DocumentDTO {
   id: string;
@@ -44,14 +45,7 @@ export interface ProjectListItem {
   updatedAt: number;
 }
 
-function docToDTO(d: {
-  id: string;
-  name: string;
-  type: string;
-  content: string;
-  language: string | null;
-  updatedAt: Date;
-}): DocumentDTO {
+function docToDTO(d: DocumentRow): DocumentDTO {
   return {
     id: d.id,
     name: d.name,
@@ -62,15 +56,7 @@ function docToDTO(d: {
   };
 }
 
-function projToDTO(p: {
-  id: string;
-  name: string;
-  description: string;
-  instructions: string;
-  createdAt: Date;
-  updatedAt: Date;
-  documents: ReturnType<typeof docToDTO extends (x: infer T) => any ? () => T[] : never>[] | any[];
-}): ProjectDTO {
+function projToDTO(p: ProjectRow & { documents: DocumentRow[] }): ProjectDTO {
   return {
     id: p.id,
     name: p.name,
@@ -83,7 +69,7 @@ function projToDTO(p: {
 }
 
 export async function GET() {
-  const list = await db.project.findMany({
+  const list: (ProjectRow & { documents: DocumentRow[] })[] = await db.project.findMany({
     include: { documents: true },
     orderBy: { updatedAt: 'desc' },
   });

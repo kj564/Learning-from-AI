@@ -9,11 +9,12 @@
 import { NextRequest } from 'next/server';
 import { ensureDevUser, setDevUserCookie, success } from '@/lib/learning';
 import { db } from '@/lib/db';
+import type { MabarQuizRow } from '@/lib/prisma-types';
 
 export async function GET(req: NextRequest) {
   const user = await ensureDevUser(req);
 
-  const drafts = await db.mabarQuiz.findMany({
+  const drafts: Pick<MabarQuizRow, 'id' | 'title' | 'subject' | 'coverUrl' | 'questionsJson' | 'createdAt' | 'updatedAt'>[] = await db.mabarQuiz.findMany({
     where: { creatorId: user.id, isPublic: false },
     orderBy: { updatedAt: 'desc' },
     select: {

@@ -7,12 +7,16 @@ import { NextRequest } from 'next/server';
 import { ensureDevUser, setDevUserCookie, success } from '@/lib/learning';
 import { db } from '@/lib/db';
 import { ensureAchievements } from '@/lib/gamification';
+import type { AchievementRow } from '@/lib/prisma-types';
 
 export async function GET(req: NextRequest) {
   const user = await ensureDevUser(req);
   await ensureAchievements();
 
-  const [achievements, unlocked] = await Promise.all([
+  const [achievements, unlocked]: [
+    AchievementRow[],
+    { achievementId: string; unlockedAt: Date }[],
+  ] = await Promise.all([
     db.achievement.findMany({ orderBy: [{ category: 'asc' }, { threshold: 'asc' }] }),
     db.userAchievement.findMany({ where: { userId: user.id }, select: { achievementId: true, unlockedAt: true } }),
   ]);

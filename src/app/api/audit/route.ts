@@ -10,6 +10,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import type { ToolCallAuditRow } from '@/lib/prisma-types';
 
 export async function GET(req: NextRequest) {
   const url = new URL(req.url);
@@ -26,7 +27,7 @@ export async function GET(req: NextRequest) {
   if (status) where.status = status;
   if (since) where.createdAt = { gt: since };
 
-  const rows = await db.toolCallAudit.findMany({
+  const rows: ToolCallAuditRow[] = await db.toolCallAudit.findMany({
     where,
     orderBy: { createdAt: 'desc' },
     take: limit,

@@ -29,6 +29,7 @@
 import { randomBytes, createHash, randomUUID } from 'crypto';
 import { db } from '@/lib/db';
 import { validateToolCall } from '@/lib/tool-validation';
+import type { ApprovalRequestRow } from '@/lib/prisma-types';
 
 export const APPROVAL_TTL_MS = 15 * 60 * 1000; // 15 minutes
 
@@ -230,7 +231,7 @@ export async function getApproval(approvalId: string) {
 }
 
 /** Get the latest active (PENDING) approval for a conversation, if any. */
-export async function getPendingApprovals(conversationId?: string | null) {
+export async function getPendingApprovals(conversationId?: string | null): Promise<ApprovalRequestRow[]> {
   return db.approvalRequest.findMany({
     where: {
       status: 'PENDING_APPROVAL',

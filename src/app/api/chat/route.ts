@@ -10,7 +10,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import ZAI from 'z-ai-web-dev-sdk';
+import ZAI, { type ChatMessage } from 'z-ai-web-dev-sdk';
 
 // Lightweight local interface — avoids importing from a route file (which
 // breaks under `tsc` strict mode and creates a circular dependency).
@@ -29,7 +29,7 @@ export const AI_MODELS = [
 ] as const;
 
 // In-memory sessions with TTL eviction (30 min idle).
-interface ConvEntry { history: { role: string; content: string }[]; expiresAt: number; }
+interface ConvEntry { history: ChatMessage[]; expiresAt: number; }
 const conversations = new Map<string, ConvEntry>();
 const CONV_TTL_MS = 30 * 60 * 1000;
 const MAX_MESSAGES = 100;
@@ -153,7 +153,7 @@ export async function POST(req: NextRequest) {
     // Get or create conversation (TTL-guarded)
     sweepConversations();
     const existing = conversations.get(sid);
-    let history: { role: string; content: string }[] =
+    let history: ChatMessage[] =
       (existing && existing.expiresAt > Date.now()) ? existing.history : [{ role: 'assistant', content: systemPrompt }];
     history.push({ role: 'user', content: message });
 

@@ -43,7 +43,7 @@ interface SandboxJobRow {
   conversationId: string | null;
   toolName: 'run_code_sandbox' | 'run_shell';
   args: any;
-  status: 'QUEUED' | 'RUNING' | 'COMPLETED' | 'FAILED' | 'TIMEOUT' | 'CANCELLED';
+  status: 'QUEUED' | 'RUNNING' | 'COMPLETED' | 'FAILED' | 'TIMEOUT' | 'CANCELLED';
   isolationTier: 'docker' | 'process';
   stdout: string;
   stderr: string;
@@ -254,7 +254,7 @@ export function SandboxPanel({ open, onOpenChange }: { open: boolean; onOpenChan
             <h3 className="text-sm font-semibold">Recent jobs</h3>
             {jobs?.jobs.length === 0 && (
               <p className="text-center text-muted-foreground py-8 text-sm">
-                No sandbox jobs yet. Click "Run test job" to verify the worker.
+                No sandbox jobs yet. Click &ldquo;Run test job&rdquo; to verify the worker.
               </p>
             )}
             {jobs?.jobs.map((job) => {

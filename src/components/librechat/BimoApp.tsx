@@ -676,7 +676,7 @@ function BimoDashboard({ notes, usage, onNoteClick, onNoteCreated }: { notes: No
         ))}
         {/* Grid/List toggle — COPY PASTE: border-2 rounded-full */}
         <div className="ml-auto flex gap-1.5">
-          <button type="button" aria-pressed={true} onClick={() => setView('dashboard')} className="rounded-full border-2 px-3 py-1.5 text-[13px] font-semibold transition-colors border-primary bg-primary-light text-primary">Grid</button>
+          <button type="button" aria-pressed={true} className="rounded-full border-2 px-3 py-1.5 text-[13px] font-semibold transition-colors border-primary bg-primary-light text-primary">Grid</button>
           <button type="button" aria-pressed={false} className="rounded-full border-2 px-3 py-1.5 text-[13px] font-semibold transition-colors border-border text-text-secondary hover:border-text-muted">List</button>
         </div>
       </div>

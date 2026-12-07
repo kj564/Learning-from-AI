@@ -6,6 +6,7 @@ import { NextRequest } from 'next/server';
 import { ensureDevUser, setDevUserCookie, success, successWithPagination, error, notFound, cursorPaginationMeta } from '@/lib/learning';
 import { db } from '@/lib/db';
 import { generateQuiz } from '@/lib/study-generator';
+import type { QuestionRow, QuizWithQuestionsRow, StudyDocumentRow } from '@/lib/prisma-types';
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const user = await ensureDevUser(req);
@@ -17,7 +18,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   const note = await db.studyNote.findUnique({ where: { id } });
   if (!note || note.userId !== user.id) return setDevUserCookie(notFound('Note not found'), user.id);
 
-  const quizzes = await db.quiz.findMany({
+  const quizzes: QuizWithQuestionsRow[] = await db.quiz.findMany({
     where: { noteId: id },
     orderBy: { createdAt: 'desc' },
     take: limit + 1,
@@ -40,11 +41,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
  * (see prisma/schema.prisma — needs `prisma generate` + `db push`).
  * For SA we expose them as `keywords` and return `options: null`.
  */
-function serializeQuestion(qs: {
-  id: string; type: string; question: string; optionsJson: string | null;
-  answer: string; explanation: string | null; hint: string | null;
-  difficulty: string; xp: number;
-}) {
+function serializeQuestion(qs: QuestionRow) {
   const isSa = qs.type === 'sa';
   let parsed: string[] | null = null;
   try { parsed = qs.optionsJson ? JSON.parse(qs.optionsJson) : null; } catch { parsed = null; }
@@ -83,7 +80,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   let text = note.content || '';
   const fileIds: string[] = JSON.parse(note.fileIdsJson || '[]');
   if (fileIds.length > 0) {
-    const docs = await db.studyDocument.findMany({ where: { id: { in: fileIds } } });
+    const docs: StudyDocumentRow[] = await db.studyDocument.findMany({ where: { id: { in: fileIds } } });
     text = docs.map(d => d.extractedText || '').join('\n\n') + '\n\n' + text;
   }
   if (!text.trim()) return setDevUserCookie(error('NO_CONTENT', 'Note has no content.', 400), user.id);

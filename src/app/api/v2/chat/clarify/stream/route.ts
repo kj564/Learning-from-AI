@@ -19,7 +19,8 @@
 import { NextRequest } from 'next/server';
 import { ensureDevUser, setDevUserCookie, error, notFound, validationError } from '@/lib/learning';
 import { db } from '@/lib/db';
-import ZAI from 'z-ai-web-dev-sdk';
+import ZAI, { type ChatMessage } from 'z-ai-web-dev-sdk';
+import type { StudyDocumentRow } from '@/lib/prisma-types';
 
 const MODE_INSTRUCTIONS: Record<string, string> = {
   simpler: 'Jelaskan ulang dengan bahasa yang lebih simpel dan analogi yang relate ke kehidupan sehari-hari siswa Indonesia.',
@@ -70,7 +71,7 @@ export async function POST(req: NextRequest) {
     const note = await db.studyNote.findUnique({ where: { id: session.noteId } });
     if (note) {
       const fileIds: string[] = JSON.parse(note.fileIdsJson || '[]');
-      const docs = fileIds.length > 0 ? await db.studyDocument.findMany({ where: { id: { in: fileIds } } }) : [];
+      const docs: StudyDocumentRow[] = fileIds.length > 0 ? await db.studyDocument.findMany({ where: { id: { in: fileIds } } }) : [];
       const docTexts = docs.map(d => d.extractedText || '').filter(t => t.length > 0);
       ragContext = [note.content || '', ...docTexts].filter(Boolean).join('\n\n---\n\n').slice(0, 8000);
     }
@@ -83,7 +84,7 @@ export async function POST(req: NextRequest) {
 
   // Build the clarify messages — include the original user question + the
   // assistant answer to clarify, plus the new instruction
-  const messages = [
+  const messages: ChatMessage[] = [
     { role: 'system', content: systemPrompt },
     { role: 'user', content: lastUser?.content || 'Pertanyaan sebelumnya' },
     { role: 'assistant', content: lastAssistant.content },

@@ -16,6 +16,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import type { ConversationRow } from '@/lib/prisma-types';
 
 export interface MessageDTO {
   id: string;
@@ -102,7 +103,7 @@ export async function GET(req: NextRequest) {
       if (!c) return NextResponse.json({ error: 'Not found' }, { status: 404 });
       return NextResponse.json({ conversation: convoToDTO(c) });
     }
-    const list = await db.conversation.findMany({
+    const list: (ConversationRow & { messages: { id: string }[] })[] = await db.conversation.findMany({
       orderBy: { updatedAt: 'desc' },
       include: { messages: { select: { id: true } } },
     });

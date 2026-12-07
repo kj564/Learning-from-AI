@@ -11,6 +11,7 @@
 import { NextRequest } from 'next/server';
 import { ensureDevUser, setDevUserCookie, success, error } from '@/lib/learning';
 import { db } from '@/lib/db';
+import type { ChatSessionRow } from '@/lib/prisma-types';
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const user = await ensureDevUser(req);
@@ -22,7 +23,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     return error('NOT_FOUND', 'Note not found', 404);
   }
 
-  const sessions = await db.chatSession.findMany({
+  const sessions: (ChatSessionRow & { messages: { id: string }[] })[] = await db.chatSession.findMany({
     where: { noteId: id },
     orderBy: { updatedAt: 'desc' },
     include: { messages: { select: { id: true } } },

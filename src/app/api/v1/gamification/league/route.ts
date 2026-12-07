@@ -8,6 +8,7 @@ import { NextRequest } from 'next/server';
 import { ensureDevUser, setDevUserCookie, success } from '@/lib/learning';
 import { db } from '@/lib/db';
 import { getTotalXp, calcLevel } from '@/lib/gamification';
+import type { XPUserSumRow } from '@/lib/prisma-types';
 
 const LEAGUES = [
   { name: 'Bronze', min_xp: 0, max_xp: 500 },
@@ -23,7 +24,7 @@ export async function GET(req: NextRequest) {
   const { level } = calcLevel(totalXp);
 
   // Find users in the same league, ordered by XP
-  const allUsersXp = await db.xPEvent.groupBy({
+  const allUsersXp: XPUserSumRow[] = await db.xPEvent.groupBy({
     by: ['userId'],
     _sum: { amount: true },
     orderBy: { _sum: { amount: 'desc' } },

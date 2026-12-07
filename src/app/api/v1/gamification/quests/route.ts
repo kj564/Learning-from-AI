@@ -7,6 +7,7 @@ import { NextRequest } from 'next/server';
 import { ensureDevUser, setDevUserCookie, success } from '@/lib/learning';
 import { db } from '@/lib/db';
 import { ensureDailyQuests } from '@/lib/gamification';
+import type { QuestRow, UserQuestProgressRow } from '@/lib/prisma-types';
 
 export async function GET(req: NextRequest) {
   const user = await ensureDevUser(req);
@@ -26,7 +27,7 @@ export async function GET(req: NextRequest) {
     where.type = 'weekly';
   }
 
-  const quests = await db.quest.findMany({
+  const quests: (QuestRow & { progress: UserQuestProgressRow[] })[] = await db.quest.findMany({
     where,
     orderBy: { startsAt: 'asc' },
     include: { progress: { where: { userId: user.id } } },

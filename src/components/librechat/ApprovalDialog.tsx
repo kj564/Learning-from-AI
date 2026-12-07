@@ -51,8 +51,12 @@ export function ApprovalDialog({
   const [busy, setBusy] = useState<'approve' | 'reject' | 'edit' | null>(null);
   const [draft, setDraft] = useState<Record<string, unknown>>({});
   const [remaining, setRemaining] = useState<number>(0);
+  // Local copy of the approval: editing supersedes it server-side and
+  // returns a NEW approvalId/token, adopted here without mutating the prop.
+  const [current, setCurrent] = useState<PendingApproval | null>(approval);
 
   useEffect(() => {
+    setCurrent(approval);
     if (approval) {
       setDraft(approval.draft);
       setEditing(false);
@@ -61,9 +65,9 @@ export function ApprovalDialog({
 
   // Countdown to expiry (T3)
   useEffect(() => {
-    if (!approval) return;
+    if (!current) return;
     const tick = () => {
-      const ms = new Date(approval.expiresAt).getTime() - Date.now();
+      const ms = new Date(current.expiresAt).getTime() - Date.now();
       setRemaining(Math.max(0, ms));
       if (ms <= 0) {
         onResolved?.('EXPIRED');
@@ -73,11 +77,11 @@ export function ApprovalDialog({
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
-  }, [approval, onClose, onResolved]);
+  }, [current, onClose, onResolved]);
 
-  if (!approval) return null;
+  if (!current) return null;
 
-  const isEmail = approval.tool === 'send_email_with_approval';
+  const isEmail = current.tool === 'send_email_with_approval';
   const mins = Math.floor(remaining / 60000);
   const secs = Math.floor((remaining % 60000) / 1000);
   const expired = remaining <= 0;
@@ -85,10 +89,10 @@ export function ApprovalDialog({
   async function callApprove() {
     setBusy('approve');
     try {
-      const res = await fetch(`/api/approvals/${approval!.approvalId}/approve`, {
+      const res = await fetch(`/api/approvals/${current!.approvalId}/approve`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token: approval!.token }),
+        body: JSON.stringify({ token: current!.token }),
       });
       const data = await res.json();
       if (data.ok || data.status === 'COMPLETED') {
@@ -110,10 +114,10 @@ export function ApprovalDialog({
   async function callReject() {
     setBusy('reject');
     try {
-      const res = await fetch(`/api/approvals/${approval!.approvalId}/reject`, {
+      const res = await fetch(`/api/approvals/${current!.approvalId}/reject`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token: approval!.token }),
+        body: JSON.stringify({ token: current!.token }),
       });
       const data = await res.json();
       if (data.ok) {
@@ -133,20 +137,17 @@ export function ApprovalDialog({
   async function callEdit() {
     setBusy('edit');
     try {
-      const res = await fetch(`/api/approvals/${approval!.approvalId}/edit`, {
+      const res = await fetch(`/api/approvals/${current!.approvalId}/edit`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token: approval!.token, args: draft }),
+        body: JSON.stringify({ token: current!.token, args: draft }),
       });
       const data = await res.json();
       if (data.approvalId) {
-        // Old approval superseded, new one created. Replace the current
-        // approval in-place with the new id/token (T4).
+        // Old approval superseded, new one created. Adopt the new
+        // id/token in local state (T4) — never mutate the prop.
         toast.success('Draft updated — please review and approve');
-        approval!.approvalId = data.approvalId;
-        approval!.token = data.token;
-        approval!.expiresAt = data.expiresAt;
-        approval!.draft = draft;
+        setCurrent((prev) => prev ? { ...prev, approvalId: data.approvalId, token: data.token, expiresAt: data.expiresAt, draft } : prev);
         setEditing(false);
       } else {
         toast.error(`Edit failed: ${data.error || 'unknown'}`);
@@ -159,7 +160,7 @@ export function ApprovalDialog({
   }
 
   return (
-    <Dialog open={!!approval} onOpenChange={(o) => !o && onClose()}>
+    <Dialog open={!!current} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
@@ -167,7 +168,7 @@ export function ApprovalDialog({
             Approval required
           </DialogTitle>
           <DialogDescription>
-            The agent wants to perform a <strong>{approval.tool}</strong> action. This is
+            The agent wants to perform a <strong>{current.tool}</strong> action. This is
             irreversible once executed. Review the draft below.
           </DialogDescription>
         </DialogHeader>
@@ -175,7 +176,7 @@ export function ApprovalDialog({
         <div className="space-y-3">
           <div className="flex items-center gap-2">
             <Badge variant="outline" className="gap-1">
-              <Mail size={12} /> {isEmail ? 'Email' : approval.tool}
+              <Mail size={12} /> {isEmail ? 'Email' : current.tool}
             </Badge>
             <Badge variant={expired ? 'destructive' : 'secondary'} className="gap-1">
               <Clock size={12} /> {expired ? 'expired' : `${mins}:${secs.toString().padStart(2, '0')}`}
@@ -230,7 +231,7 @@ export function ApprovalDialog({
           )}
 
           <p className="text-xs text-muted-foreground">
-            {approval.message || 'Click Approve to execute, Edit to revise, or Reject to cancel.'}
+            {current.message || 'Click Approve to execute, Edit to revise, or Reject to cancel.'}
           </p>
         </div>
 
@@ -239,7 +240,7 @@ export function ApprovalDialog({
             <>
               <Button
                 variant="outline"
-                onClick={() => { setEditing(false); setDraft(approval.draft); }}
+                onClick={() => { setEditing(false); setDraft(current.draft); }}
                 disabled={!!busy || expired}
               >
                 Cancel edit

@@ -10,17 +10,18 @@
 import { NextRequest } from 'next/server';
 import { ensureDevUser, setDevUserCookie, success, error, validationError } from '@/lib/learning';
 import { db } from '@/lib/db';
+import type { FolderRow } from '@/lib/prisma-types';
 
 export async function GET(req: NextRequest) {
   const user = await ensureDevUser(req);
 
-  const folders = await db.folder.findMany({
+  const folders: FolderRow[] = await db.folder.findMany({
     where: { userId: user.id },
     orderBy: { createdAt: 'asc' },
   });
 
   // Count notes in each folder
-  const counts = await db.studyNote.groupBy({
+  const counts: { folderId: string | null; _count: { id: number } }[] = await db.studyNote.groupBy({
     by: ['folderId'],
     where: { userId: user.id, folderId: { not: null } },
     _count: { id: true },

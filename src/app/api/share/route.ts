@@ -7,6 +7,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import type { ConversationRow, MessageRow } from '@/lib/prisma-types';
 
 function genShareId(): string {
   return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
@@ -36,7 +37,7 @@ export async function POST(req: NextRequest) {
     if (action === 'create') {
       if (!conversationId) return NextResponse.json({ error: 'conversationId required' }, { status: 400 });
       // Load conversation + messages, snapshot them into the shared record.
-      const convo = await db.conversation.findUnique({
+      const convo: (ConversationRow & { messages: MessageRow[] }) | null = await db.conversation.findUnique({
         where: { id: conversationId },
         include: { messages: { orderBy: { createdAt: 'asc' } } },
       });

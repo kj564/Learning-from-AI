@@ -6,6 +6,7 @@
 import { NextRequest } from 'next/server';
 import { ensureDevUser, setDevUserCookie, success, error } from '@/lib/learning';
 import { db } from '@/lib/db';
+import type { MabarQuizRow } from '@/lib/prisma-types';
 
 export async function GET(req: NextRequest) {
   const user = await ensureDevUser(req);
@@ -13,7 +14,7 @@ export async function GET(req: NextRequest) {
   const limit = Math.min(50, Number(searchParams.get('limit') || 20));
 
   // List public quizzes (or user's own)
-  const quizzes = await db.mabarQuiz.findMany({
+  const quizzes: Pick<MabarQuizRow, 'id' | 'title' | 'subject' | 'coverUrl' | 'isPublic' | 'playCount' | 'createdAt'>[] = await db.mabarQuiz.findMany({
     where: { OR: [{ isPublic: true }, { creatorId: user.id }] },
     orderBy: { playCount: 'desc' },
     take: limit,

@@ -12,12 +12,18 @@ import { NextRequest } from 'next/server';
 import { ensureDevUser, setDevUserCookie, success } from '@/lib/learning';
 import { db } from '@/lib/db';
 import { getTotalXp, calcLevel, ensureAchievements } from '@/lib/gamification';
+import type { AchievementRow, UserAchievementRow, UserStreakRow, XPEventRow } from '@/lib/prisma-types';
 
 export async function GET(req: NextRequest) {
   const user = await ensureDevUser(req);
   await ensureAchievements();
 
-  const [totalXp, streak, recentAchievements, recentLevelXp] = await Promise.all([
+  const [totalXp, streak, recentAchievements, recentLevelXp]: [
+    number,
+    UserStreakRow | null,
+    (UserAchievementRow & { achievement: AchievementRow })[],
+    XPEventRow[],
+  ] = await Promise.all([
     getTotalXp(user.id),
     db.userStreak.findUnique({ where: { userId: user.id } }),
     db.userAchievement.findMany({

@@ -17,6 +17,8 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { writeFile, readFile, mkdir, unlink } from 'fs/promises';
+import { execFile } from 'child_process';
+import { promisify } from 'util';
 import { existsSync } from 'fs';
 import path from 'path';
 import { randomUUID } from 'crypto';
@@ -29,6 +31,8 @@ import {
   buildSandboxEnv, ensureWorkspaceForConversation,
 } from '@/lib/workspace';
 import { enqueueSandboxJob } from '@/lib/sandbox-client';
+
+const execFileAsync = promisify(execFile);
 
 const WORKSPACE = '/home/z/my-project';
 
