@@ -24,12 +24,13 @@ export async function extractText(storageKey: string, contentType: string, filen
     return await readFile(fullPath, 'utf-8');
   }
 
-  // PDF — use pdf-parse
+  // PDF — use pdf-parse v2 (PDFParse class; no default export)
   if (ext === '.pdf' || contentType === 'application/pdf') {
     try {
-      const pdfParse = (await import('pdf-parse')).default;
+      const { PDFParse } = await import('pdf-parse');
       const buffer = await readFile(fullPath);
-      const data = await pdfParse(buffer);
+      const parser = new PDFParse({ data: buffer });
+      const data = await parser.getText();
       return data.text || '';
     } catch (e) {
       console.error('[extract] pdf failed:', e instanceof Error ? e.message : String(e));
@@ -69,7 +70,7 @@ export async function extractText(storageKey: string, contentType: string, filen
       const buffer = await readFile(fullPath);
       const base64 = buffer.toString('base64');
       const dataUrl = `data:${contentType};base64,${base64}`;
-      const result = await zai.chat.completions.create({
+      const result = await zai.chat.completions.createVision({
         model: 'glm-4.5v',
         messages: [
           {

@@ -6,6 +6,7 @@
 import { NextRequest } from 'next/server';
 import { ensureDevUser, setDevUserCookie, successWithPagination, cursorPaginationMeta } from '@/lib/learning';
 import { db } from '@/lib/db';
+import type { StudyDocumentRow } from '@/lib/prisma-types';
 
 export async function GET(req: NextRequest) {
   const user = await ensureDevUser(req);
@@ -13,7 +14,7 @@ export async function GET(req: NextRequest) {
   const limit = Math.min(100, Math.max(1, parseInt(url.searchParams.get('limit') || '20', 10)));
   const cursor = url.searchParams.get('cursor');
 
-  const docs = await db.studyDocument.findMany({
+  const docs: StudyDocumentRow[] = await db.studyDocument.findMany({
     where: { userId: user.id },
     orderBy: { createdAt: 'desc' },
     take: limit + 1,

@@ -177,7 +177,6 @@ export function WorkspaceBrowser({
       setCurrentPath('.');
       setSelectedFile(null);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, activeWsId]);
 
   useEffect(() => {
@@ -286,7 +285,7 @@ export function WorkspaceBrowser({
             <Folder size={18} /> Workspace files
           </SheetTitle>
           <SheetDescription>
-            Browse, preview, and upload files in the agent's isolated workspace.
+            Browse, preview, and upload files in the agent&rsquo;s isolated workspace.
           </SheetDescription>
         </SheetHeader>
 
@@ -456,6 +455,8 @@ function FilePreview({ file }: { file: FileContent }) {
   if (isImage) {
     return (
       <div className="space-y-2">
+        {/* Plain <img>: arbitrary workspace file, unknown dimensions — next/image needs fixed dimensions. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={file.rawUrl} alt={file.path} className="max-w-full rounded-md border border-border" />
         <p className="text-xs text-muted-foreground">{file.path}</p>
       </div>

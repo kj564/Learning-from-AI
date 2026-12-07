@@ -25,6 +25,7 @@ import { ensureDevUser, setDevUserCookie, success, error, notFound } from '@/lib
 import { db } from '@/lib/db';
 import { saveAudioBuffer } from '@/lib/assets';
 import ZAI from 'z-ai-web-dev-sdk';
+import type { ChapterRow, StudyDocumentRow } from '@/lib/prisma-types';
 
 // Host -> SDK voice mapping (per TTS skill available voices)
 const HOST_VOICES: Record<string, string> = {
@@ -100,13 +101,13 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   }
 
   // Gather note content (chapters + content + linked docs)
-  const chapters = await db.chapter.findMany({ where: { noteId: id }, orderBy: { order: 'asc' } });
-  let text = note.content || '';
+  const chapters: ChapterRow[] = await db.chapter.findMany({ where: { noteId: id }, orderBy: { order: 'asc' } });
+  const text = note.content || '';
   const chapterText = chapters.map(c => `### ${c.title}\n${c.content || ''}`).join('\n\n');
   const fileIds: string[] = JSON.parse(note.fileIdsJson || '[]');
   let docText = '';
   if (fileIds.length > 0) {
-    const docs = await db.studyDocument.findMany({ where: { id: { in: fileIds } } });
+    const docs: StudyDocumentRow[] = await db.studyDocument.findMany({ where: { id: { in: fileIds } } });
     docText = docs.map(d => d.extractedText || '').filter(Boolean).join('\n\n');
   }
   const fullContent = [chapterText, text, docText].filter(Boolean).join('\n\n---\n\n').slice(0, 6000);

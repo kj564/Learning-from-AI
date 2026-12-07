@@ -112,6 +112,43 @@ JSON saja, tanpa teks lain.`;
 }
 
 // ============================================================
+// Single-chapter generation — rewrite one chapter from note source text.
+// Powers POST /api/v1/chapters/[id]/generate.
+// ============================================================
+
+export async function generateChapterContent(
+  noteTitle: string,
+  chapterTitle: string,
+  sourceText: string,
+): Promise<string> {
+  const zai = await ZAI.create();
+  const text = truncateForLLM(sourceText, 20000);
+
+  const prompt = `Anda adalah Bimo, AI tutor untuk siswa Indonesia. Berikut adalah materi dari catatan berjudul "${noteTitle}".
+
+Materi:
+${text}
+
+Tugas: Tulis ulang isi untuk bab berjudul "${chapterTitle}" dalam bahasa Indonesia, berdasarkan materi di atas saja. Format markdown, 200-400 kata. Jelaskan konsep dengan jelas, beri contoh bila relevan.
+
+Output dalam format JSON persis seperti ini:
+{
+  "content": "Isi bab dalam markdown..."
+}
+
+Jangan tambahkan teks di luar JSON. Output JSON saja.`;
+
+  const response = await zai.chat.completions.create({
+    model: 'glm-4-flash',
+    messages: [{ role: 'user', content: prompt }],
+  });
+
+  const rawContent = response?.choices?.[0]?.message?.content || '';
+  const parsed = parseJSONResponse(rawContent, { content: '' });
+  return typeof parsed.content === 'string' ? parsed.content : '';
+}
+
+// ============================================================
 // Flashcard generation — Q/A pairs from text
 // ============================================================
 
@@ -157,13 +194,44 @@ export interface GeneratedQuestion {
   question: string;
   options?: string[];
   answer: string;
+  /** Short-answer only: expected keywords for automatic grading. */
+  keywords?: string[];
   explanation: string;
   hint: string;
   difficulty: 'easy' | 'medium' | 'hard';
   xp: number;
 }
 
-export async function generateQuiz(extractedText: string, count: number = 5): Promise<GeneratedQuestion[]> {
+export interface GenerateQuizOptions {
+  /** Number of multiple-choice questions (default: count). */
+  mcCount?: number;
+  /** Number of short-answer questions (default: 0 — MC-only, as before). */
+  saCount?: number;
+}
+
+/**
+ * Generate quiz questions from text.
+ *
+ * Default (no options): same behaviour as before — `count` MC questions.
+ * Pass `{ saCount }` to mix in short-answer questions; `mcCount` overrides
+ * how many of the `count` slots are MC. The total returned is
+ * mcCount + saCount (or `count` MC when no options are given).
+ */
+export async function generateQuiz(
+  extractedText: string,
+  count: number = 5,
+  options: GenerateQuizOptions = {},
+): Promise<GeneratedQuestion[]> {
+  const saCount = Math.max(0, options.saCount ?? 0);
+  const mcCount = Math.max(0, options.mcCount ?? (saCount > 0 ? Math.max(0, count - saCount) : count));
+
+  const questions: GeneratedQuestion[] = [];
+  if (mcCount > 0) questions.push(...(await generateMultipleChoiceQuestions(extractedText, mcCount)));
+  if (saCount > 0) questions.push(...(await generateShortAnswerQuestions(extractedText, saCount)));
+  return questions;
+}
+
+async function generateMultipleChoiceQuestions(extractedText: string, count: number): Promise<GeneratedQuestion[]> {
   const zai = await ZAI.create();
   const text = truncateForLLM(extractedText, 20000);
 
@@ -211,6 +279,64 @@ JSON saja, tanpa teks lain.`;
         q.options[q.options.length - 1] = q.answer;
       }
     }
+  }
+  return questions;
+}
+
+// ============================================================
+// Short-answer questions — same LLM call pattern as MC, but the
+// student types a free-text answer instead of picking an option.
+// Each question carries the expected answer + keywords so the answer
+// can be graded automatically (see src/lib/quiz-grading.ts).
+// ============================================================
+
+export async function generateShortAnswerQuestions(extractedText: string, count: number = 3): Promise<GeneratedQuestion[]> {
+  const zai = await ZAI.create();
+  const text = truncateForLLM(extractedText, 20000);
+
+  const prompt = `Anda adalah Bimo, AI tutor. Dari materi berikut, buat ${count} soal jawaban singkat (short answer) — siswa mengetik jawabannya sendiri, BUKAN memilih dari pilihan.
+
+Materi:
+${text}
+
+Setiap soal punya:
+- type: "sa" (jawaban singkat)
+- question: pertanyaan yang jawabannya singkat dan spesifik (satu istilah, satu nama, satu angka, atau satu frasa pendek — bukan esai)
+- answer: jawaban yang diharapkan (singkat, maks ~10 kata)
+- keywords: array 2-4 kata kunci dari jawaban yang diharapkan, dipakai untuk penilaian otomatis (contoh: jawaban "Kloroplas" → keywords ["kloroplas"]; jawaban "Fotosintesis terjadi di kloroplas" → keywords ["fotosintesis", "kloroplas"])
+- explanation: penjelasan kenapa jawaban itu benar (1-2 kalimat)
+- hint: petunjuk singkat untuk membantu siswa (tanpa memberikan jawaban langsung)
+- difficulty: "easy" | "medium" | "hard"
+- xp: 10 (default)
+
+JANGAN sertakan field "options" — soal jawaban singkat tidak punya pilihan.
+
+Output JSON:
+{"questions": [
+  {"type":"sa","question":"Organel tempat fotosintesis terjadi disebut?","answer":"Kloroplas","keywords":["kloroplas"],"explanation":"...","hint":"...","difficulty":"easy","xp":10}
+]}
+
+JSON saja, tanpa teks lain.`;
+
+  const response = await zai.chat.completions.create({
+    model: 'glm-4-flash',
+    messages: [{ role: 'user', content: prompt }],
+  });
+
+  const rawContent = response?.choices?.[0]?.message?.content || '';
+  const parsed = parseJSONResponse(rawContent, { questions: [] });
+  const questions: GeneratedQuestion[] = parsed.questions || [];
+  // Normalize SA questions: force type 'sa', drop any options the LLM added,
+  // and make sure keywords is a non-empty string array (fall back to words
+  // of the expected answer so grading never has zero keywords).
+  for (const q of questions) {
+    q.type = 'sa';
+    delete q.options;
+    const kws = (q.keywords || []).filter((k) => typeof k === 'string' && k.trim().length > 0);
+    q.keywords = kws.length > 0
+      ? kws
+      : (q.answer || '').split(/\s+/).filter((w) => w.length > 2).slice(0, 3);
+    if (!q.answer) q.answer = (q.keywords || []).join(' ');
   }
   return questions;
 }

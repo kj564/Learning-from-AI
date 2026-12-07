@@ -288,17 +288,29 @@ export function success<T>(data: T, status: number = 200): NextResponse {
   return NextResponse.json({ data }, { status });
 }
 
-export function successWithPagination<T>(data: T, pagination: {
-  count?: number;
-  current_page?: number;
-  total_pages?: number;
-  total_count?: number;
-  has_next_page?: boolean;
-  has_previous_page?: boolean;
-  next_cursor?: string | null;
-  has_more?: boolean;
-  limit?: number;
-}, status: number = 200): NextResponse {
+export interface PagePaginationMeta {
+  count: number;
+  pagination: {
+    current_page: number;
+    total_pages: number;
+    total_count: number;
+    has_next_page: boolean;
+    has_previous_page: boolean;
+  };
+}
+
+export interface CursorPaginationMeta {
+  pagination: {
+    next_cursor: string | null;
+    has_more: boolean;
+    limit: number;
+  };
+}
+
+/** Meta object as returned by pagePaginationMeta / cursorPaginationMeta. */
+export type PaginationMeta = PagePaginationMeta | CursorPaginationMeta;
+
+export function successWithPagination<T>(data: T, pagination: PaginationMeta, status: number = 200): NextResponse {
   return NextResponse.json({ data, ...pagination }, { status });
 }
 
@@ -347,7 +359,7 @@ export function parsePagination(req: NextRequest): { page: number; limit: number
   return { page, limit };
 }
 
-export function pagePaginationMeta(currentPage: number, limit: number, totalCount: number) {
+export function pagePaginationMeta(currentPage: number, limit: number, totalCount: number): PagePaginationMeta {
   const totalPages = Math.ceil(totalCount / limit);
   return {
     count: totalCount,
@@ -361,7 +373,7 @@ export function pagePaginationMeta(currentPage: number, limit: number, totalCoun
   };
 }
 
-export function cursorPaginationMeta(nextCursor: string | null, limit: number) {
+export function cursorPaginationMeta(nextCursor: string | null, limit: number): CursorPaginationMeta {
   return {
     pagination: {
       next_cursor: nextCursor,

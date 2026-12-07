@@ -8,6 +8,7 @@ import { ensureDevUser, setDevUserCookie, successWithPagination, success, error,
 import { db } from '@/lib/db';
 import { generateFlashcards } from '@/lib/study-generator';
 import { extractText } from '@/lib/document-processing';
+import type { FlashcardRow, StudyDocumentRow } from '@/lib/prisma-types';
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const user = await ensureDevUser(req);
@@ -19,7 +20,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   const note = await db.studyNote.findUnique({ where: { id } });
   if (!note || note.userId !== user.id) return setDevUserCookie(notFound('Note not found'), user.id);
 
-  const cards = await db.flashcard.findMany({
+  const cards: FlashcardRow[] = await db.flashcard.findMany({
     where: { noteId: id },
     orderBy: { createdAt: 'desc' },
     take: limit + 1,
@@ -47,7 +48,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   let text = note.content || '';
   const fileIds: string[] = JSON.parse(note.fileIdsJson || '[]');
   if (fileIds.length > 0) {
-    const docs = await db.studyDocument.findMany({ where: { id: { in: fileIds } } });
+    const docs: StudyDocumentRow[] = await db.studyDocument.findMany({ where: { id: { in: fileIds } } });
     text = docs.map(d => d.extractedText || '').join('\n\n') + '\n\n' + text;
   }
 

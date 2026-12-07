@@ -13,6 +13,7 @@
 import { NextRequest } from 'next/server';
 import { ensureDevUser, setDevUserCookie, success, successWithPagination, error, validationError, parsePagination, pagePaginationMeta, getUsage, incrementUsage } from '@/lib/learning';
 import { db } from '@/lib/db';
+import type { StudyNoteRow, SubjectRow } from '@/lib/prisma-types';
 
 export async function GET(req: NextRequest) {
   const user = await ensureDevUser(req);
@@ -25,7 +26,7 @@ export async function GET(req: NextRequest) {
   if (subjectId) where.subjectId = subjectId;
   if (status) where.status = status;
 
-  const [notes, totalCount] = await Promise.all([
+  const [notes, totalCount]: [(StudyNoteRow & { subject: SubjectRow | null })[], number] = await Promise.all([
     db.studyNote.findMany({
       where,
       orderBy: { updatedAt: 'desc' },

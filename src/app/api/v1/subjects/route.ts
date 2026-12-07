@@ -6,12 +6,13 @@
 import { NextRequest } from 'next/server';
 import { ensureDevUser, setDevUserCookie, success, successWithPagination, validationError, parsePagination, pagePaginationMeta } from '@/lib/learning';
 import { db } from '@/lib/db';
+import type { SubjectRow } from '@/lib/prisma-types';
 
 export async function GET(req: NextRequest) {
   const user = await ensureDevUser(req);
   const { page, limit } = parsePagination(req);
 
-  const [subjects, totalCount] = await Promise.all([
+  const [subjects, totalCount]: [SubjectRow[], number] = await Promise.all([
     db.subject.findMany({
       where: { userId: user.id },
       orderBy: { updatedAt: 'desc' },

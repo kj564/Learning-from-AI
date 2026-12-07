@@ -374,7 +374,7 @@ export async function POST(req: NextRequest) {
   }
 
   // Resolve / create the conversation record in SQLite
-  let convoId = conversationId || sessionId;
+  const convoId = conversationId || sessionId;
   if (convoId) {
     // Persist the user's message immediately (best-effort)
     try {
@@ -527,7 +527,6 @@ export async function POST(req: NextRequest) {
           finalText = raw;
         }
 
-        sessions.size; // touch for sweep
         saveSession(sid, history);
 
         // Persist the assistant's response to SQLite (best-effort)

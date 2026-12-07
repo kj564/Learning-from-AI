@@ -16,7 +16,7 @@
  * extension. This catches `evil.png` that's actually a shell script (T28).
  */
 
-import { open as fsOpen, read, close, rename } from 'fs/promises';
+import { rename } from 'fs/promises';
 import { open, read as fsReadCallback, close as fsCloseCallback, fstat as fsFstatCallback, constants } from 'fs';
 import path from 'path';
 import { db } from '@/lib/db';

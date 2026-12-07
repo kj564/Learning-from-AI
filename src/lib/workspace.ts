@@ -32,6 +32,7 @@ import { existsSync, open as fsOpenSync, constants as fsConstants, close as fsCl
 import path from 'path';
 import { createHash } from 'crypto';
 import { db } from '@/lib/db';
+import type { WorkspaceRow } from '@/lib/prisma-types';
 
 // ============================================================
 // Storage configuration
@@ -104,7 +105,7 @@ export async function getWorkspace(wsId: string, userId: string = 'default') {
   return ws;
 }
 
-export async function listWorkspaces(userId: string = 'default') {
+export async function listWorkspaces(userId: string = 'default'): Promise<(WorkspaceRow & { _count: { files: number } })[]> {
   return db.workspace.findMany({
     where: { userId },
     orderBy: { updatedAt: 'desc' },

@@ -1,1 +1,0 @@
-function e(e){return e?.includes(`skit`)??!1}export{e as t};

@@ -7,6 +7,7 @@
 import { NextRequest } from 'next/server';
 import { ensureDevUser, setDevUserCookie, success } from '@/lib/learning';
 import { db } from '@/lib/db';
+import type { XPUserSumRow } from '@/lib/prisma-types';
 
 export async function GET(req: NextRequest) {
   const user = await ensureDevUser(req);
@@ -22,7 +23,7 @@ export async function GET(req: NextRequest) {
   }
 
   const where = since ? { createdAt: { gte: since } } : {};
-  const rows = await db.xPEvent.groupBy({
+  const rows: XPUserSumRow[] = await db.xPEvent.groupBy({
     by: ['userId'],
     where,
     _sum: { amount: true },

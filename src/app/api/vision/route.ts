@@ -73,6 +73,7 @@ export async function POST(req: NextRequest) {
 
     const zai = await ZAI.create();
     const result: any = await zai.chat.completions.createVision({
+      model: 'glm-4.5v',
       messages,
       thinking: { type: 'disabled' },
     });

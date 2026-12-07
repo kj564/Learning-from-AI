@@ -172,6 +172,85 @@ export function generateQuiz(noteId: string, params: any) {
   return api.post(`/notes/${noteId}/quizzes/generate`, params);
 }
 
+/**
+ * POST /quizzes/{id}/complete — submit a quiz attempt, get a score.
+ * answers: [{ question_id, answer }] — option index (or text) for MC,
+ * free text for SA. Server grades SA by keyword match.
+ */
+export function completeQuiz(quizId: string, answers: Array<{ question_id: string; answer: number | string }>) {
+  return api.post(`/quizzes/${quizId}/complete`, { answers });
+}
+
+// ============================================================
+// Exams — Bimo v1 (proxied from /api/v2/exams by default passthrough)
+// ============================================================
+
+/** GET /exams — list exams, optional search + subject filter */
+export function examsListQuery(opts: { search?: string; subjectId?: string; page?: number; limit?: number } = {}) {
+  return {
+    queryKey: ['v2', 'exams', 'list', opts.search ?? '', opts.subjectId ?? '', opts.page ?? 1],
+    queryFn: () => api.get('/exams', {
+      params: {
+        search: opts.search ?? undefined,
+        subject_id: opts.subjectId ?? undefined,
+        page: opts.page ?? undefined,
+        limit: opts.limit ?? undefined,
+      },
+    }),
+    refetchInterval: (ctx: any) => ctx.state.data?.data?.some((e: any) => e.status === 'processing') ? 7500 : false,
+  };
+}
+
+/** GET /exams — list exams (plain call, no react-query wrapper) */
+export function getExams(opts: { search?: string; subjectId?: string; page?: number; limit?: number } = {}) {
+  return api.get('/exams', {
+    params: {
+      search: opts.search ?? undefined,
+      subject_id: opts.subjectId ?? undefined,
+      page: opts.page ?? undefined,
+      limit: opts.limit ?? undefined,
+    },
+  });
+}
+
+/** GET /exams/{id} — exam detail with papers + questions */
+export function examDetailQuery(examId: string) {
+  return {
+    queryKey: ['v2', 'exams', examId],
+    queryFn: () => api.get(`/exams/${examId}`),
+    refetchInterval: (ctx: any) => ctx.state.data?.data?.status === 'processing' ? 7500 : false,
+  };
+}
+
+/** GET /exams/{id} — exam detail (plain call) */
+export function getExam(examId: string) {
+  return api.get(`/exams/${examId}`);
+}
+
+/** POST /exams — create exam { title, exam_type?, subject_id? } */
+export function createExam(params: { title: string; exam_type?: string; subject_id?: string }) {
+  return api.post('/exams', params);
+}
+
+/** PATCH /exams/{id} — update exam */
+export function updateExam(examId: string, params: { title?: string; exam_type?: string; subject_id?: string | null }) {
+  return api.patch(`/exams/${examId}`, params);
+}
+
+/** DELETE /exams/{id} — delete exam */
+export function deleteExam(examId: string) {
+  return api.delete(`/exams/${examId}`);
+}
+
+/**
+ * POST /exams/{id}/process — assemble an ExamPaper from questions across
+ * source notes. params: { note_ids?, count?, mc_count?, sa_count? }.
+ * Without note_ids it uses the exam's subject notes.
+ */
+export function processExam(examId: string, params: { note_ids?: string[]; count?: number; mc_count?: number; sa_count?: number } = {}) {
+  return api.post(`/exams/${examId}/process`, params);
+}
+
 // ============================================================
 // Flashcards — COPY PASTE
 // ============================================================

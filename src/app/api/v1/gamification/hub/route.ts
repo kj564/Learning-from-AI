@@ -70,7 +70,7 @@ export async function GET(req: NextRequest) {
   for (let i = 6; i >= 0; i--) {
     const dayStart = new Date(now); dayStart.setUTCDate(dayStart.getUTCDate() - i); dayStart.setUTCHours(0, 0, 0, 0);
     const dayEnd = new Date(dayStart); dayEnd.setUTCHours(23, 59, 59, 999);
-    const events = await db.xPEvent.findMany({
+    const events: { amount: number }[] = await db.xPEvent.findMany({
       where: { userId: user.id, createdAt: { gte: dayStart, lte: dayEnd } },
       select: { amount: true },
     });
@@ -78,7 +78,7 @@ export async function GET(req: NextRequest) {
   }
 
   // Daily goal: target 10 XP (pelajarin default), earned today
-  const todayXpEvents = await db.xPEvent.findMany({
+  const todayXpEvents: { amount: number }[] = await db.xPEvent.findMany({
     where: { userId: user.id, createdAt: { gte: todayStart } },
     select: { amount: true },
   });

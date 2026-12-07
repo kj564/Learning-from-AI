@@ -27,8 +27,9 @@ const CODE_MIMES = new Set(['text/', 'application/json', 'application/xml', 'app
 
 async function extractTextFromPdf(buf: Buffer): Promise<string> {
   try {
-    const pdfParse = (await import('pdf-parse')).default;
-    const data = await pdfParse(buf);
+    const { PDFParse } = await import('pdf-parse');
+    const parser = new PDFParse({ data: buf });
+    const data = await parser.getText();
     return data.text.slice(0, 50000); // cap at 50k chars
   } catch (e) {
     return `[PDF parse failed: ${e instanceof Error ? e.message : String(e)}]`;

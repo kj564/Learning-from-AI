@@ -40,6 +40,8 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import Markdown from '@/components/librechat/Markdown';
+import { updateFlashcard } from '@/lib/pelajarin-api';
+import { describeInterval, parseStoredState } from '@/lib/fsrs';
 import { MindmapView } from '@/components/librechat/MindmapView';
 import { PricingModal } from '@/components/librechat/PricingModal';
 import { OnboardingModal, shouldShowOnboarding } from '@/components/librechat/OnboardingModal';
@@ -260,7 +262,13 @@ function AiAside({ noteId, subtitle, messages, input, setInput, streaming, onSen
   );
 }
 
-// Shared SSE stream reader (chat + clarify)
+// Shared SSE stream reader (chat + clarify).
+// Wire format (pelajarin-compatible, per deep-RE §4.1): bare
+// `data: {"content": "..."}` delta lines + terminator `data: [DONE]`,
+// no named `event:` lines, no heartbeat. The clarify endpoint still
+// emits the legacy `event: text-delta` + `data: {"text": ...}` shape,
+// so that is kept as a fallback below — do not remove it unless the
+// clarify route is migrated to the same format.
 async function readSSE(res: Response, onDelta: (full: string) => void): Promise<string> {
   const reader = res.body?.getReader(); const decoder = new TextDecoder();
   let fullText = ''; let buf = '';
@@ -269,10 +277,18 @@ async function readSSE(res: Response, onDelta: (full: string) => void): Promise<
     buf += decoder.decode(value, { stream: true });
     const events = buf.split('\n\n'); buf = events.pop() || '';
     for (const evt of events) {
-      const lines = evt.split('\n'); let eventType = ''; let dataStr = '';
-      for (const line of lines) { if (line.startsWith('event:')) eventType = line.slice(6).trim(); if (line.startsWith('data:')) dataStr = line.slice(5).trim(); }
-      if (!dataStr) continue;
-      try { const data = JSON.parse(dataStr); if (eventType === 'text-delta' && data.text) { fullText += data.text; onDelta(fullText); } } catch {}
+      const lines = evt.split('\n'); let eventType = ''; const dataLines: string[] = [];
+      for (const line of lines) { if (line.startsWith('event:')) eventType = line.slice(6).trim(); else if (line.startsWith('data:')) dataLines.push(line.slice(5).trim()); }
+      for (const dataStr of dataLines) {
+        if (!dataStr) continue;
+        if (dataStr === '[DONE]') return fullText;
+        try {
+          const data = JSON.parse(dataStr);
+          if (typeof data.error === 'string' && data.error) return fullText;
+          const delta = data.content ?? (eventType === 'text-delta' ? data.text : undefined);
+          if (typeof delta === 'string' && delta) { fullText += delta; onDelta(fullText); }
+        } catch {}
+      }
     }
   }
   return fullText;
@@ -404,9 +420,9 @@ export function BimoApp() {
       <header data-mode-header="true" className="sticky top-0 z-50 flex h-16 items-center gap-3 bg-[color-mix(in_srgb,var(--color-surface)_82%,transparent)] px-[clamp(16px,3vw,28px)] backdrop-blur-2xl max-lg:gap-2 max-lg:px-4">
         <a className="flex flex-none items-center gap-2" aria-label="bimo.ai" href="#" onClick={(e) => { e.preventDefault(); setView('dashboard'); setActiveNote(null); }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img alt="" className="block size-8 object-contain dark:hidden" src="/pelajarin-assets/img/logo-light.png" />
+          <img alt="" className="block size-8 object-contain dark:hidden" src="/bimo-mark.svg" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img alt="" className="hidden size-8 object-contain dark:block" src="/pelajarin-assets/img/logo-dark.png" />
+          <img alt="" className="hidden size-8 object-contain dark:block" src="/bimo-mark.svg" />
           <span className="font-heading text-xl font-bold leading-none tracking-tight text-text-primary max-sm:hidden">bimo.ai</span>
         </a>
         <button type="button" title="Classic" aria-label="Classic" className="group inline-flex h-8 flex-none items-center rounded-full border border-border px-1.5 font-body text-xs font-semibold text-text-secondary transition-colors hover:border-text-secondary hover:text-text-primary">
@@ -660,7 +676,7 @@ function BimoDashboard({ notes, usage, onNoteClick, onNoteCreated }: { notes: No
         ))}
         {/* Grid/List toggle — COPY PASTE: border-2 rounded-full */}
         <div className="ml-auto flex gap-1.5">
-          <button type="button" aria-pressed={true} onClick={() => setView('dashboard')} className="rounded-full border-2 px-3 py-1.5 text-[13px] font-semibold transition-colors border-primary bg-primary-light text-primary">Grid</button>
+          <button type="button" aria-pressed={true} className="rounded-full border-2 px-3 py-1.5 text-[13px] font-semibold transition-colors border-primary bg-primary-light text-primary">Grid</button>
           <button type="button" aria-pressed={false} className="rounded-full border-2 px-3 py-1.5 text-[13px] font-semibold transition-colors border-border text-text-secondary hover:border-text-muted">List</button>
         </div>
       </div>
@@ -682,8 +698,8 @@ function BimoDashboard({ notes, usage, onNoteClick, onNoteCreated }: { notes: No
                     loading="lazy"
                     decoding="async"
                     className="size-full object-cover object-top"
-                    src={(n as any).has_document ? `/api/v1/documents/${(n as any).file_ids[0]}/cover` : '/pelajarin-assets/img/pai-head.png'}
-                    onError={(e) => { (e.target as HTMLImageElement).src = '/pelajarin-assets/img/pai-head.png'; }}
+                    src={(n as any).has_document ? `/api/v1/documents/${(n as any).file_ids[0]}/cover` : '/bimo-cover.svg'}
+                    onError={(e) => { (e.target as HTMLImageElement).src = '/bimo-cover.svg'; }}
                   />
                 </div>
                 {/* PDF badge — COPY PASTE: absolute left-2.5 top-2.5 rounded-lg bg-white px-2.5 py-1 */}
@@ -764,12 +780,12 @@ function BimoNoteDetail({ note, activeTab, usage, onUpgrade, onBack }: { note: N
 // SVG journey-path connects islands with dotted lines.
 // First chapter: <a> (clickable) + green check badge. Rest: <div> + lock badge + grayscale filter.
 const BROMO_ISLANDS = [
-  '/pelajarin-assets/img/bromo-01-CeLXIM2X.webp',
-  '/pelajarin-assets/img/bromo-07-Q2mrRcas.webp',
-  '/pelajarin-assets/img/bromo-13-CLYdEMAj.webp',
-  '/pelajarin-assets/img/bromo-18-DfKN9Si-.webp',
-  '/pelajarin-assets/img/bromo-24-DTjGE7XZ.webp',
-  '/pelajarin-assets/img/bromo-30-CszJu1cD.webp',
+  '/bimo-island-1.svg',
+  '/bimo-island-2.svg',
+  '/bimo-island-3.svg',
+  '/bimo-island-4.svg',
+  '/bimo-island-5.svg',
+  '/bimo-island-6.svg',
 ];
 // Themed location names per chapter (from auth capture — Bromo Expedition theme)
 const BROMO_LOCATIONS = ['Gapura Tengger', 'Seruni Point', 'Lautan pasir', 'Warung kawah', 'Pos tangga', 'Kawah Bromo · 2,329 m'];
@@ -899,7 +915,7 @@ function BelajarTab({ note, onUpgrade, onBack }: { note: any; onUpgrade: () => v
         ) : (
           <div className="text-center py-12 rounded-2xl border-2 border-app">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/pelajarin-assets/img/pai-thinking.png" alt="" width={64} height={64} className="mx-auto mb-2" style={{ objectFit: 'contain', opacity: 0.7 }} />
+            <img src="/bimo-mascot.svg" alt="" width={64} height={64} className="mx-auto mb-2" style={{ objectFit: 'contain', opacity: 0.7 }} />
             <p className="text-sm text-muted">Catatan belum diproses. Upload materi untuk mulai belajar!</p>
           </div>
         )}
@@ -1163,11 +1179,33 @@ function QuizTab({ noteId }: { noteId: string }) {
 // === Tab 5: Flashcard — COPY PASTE 1:1 from tab-flashcard.html ===
 // perspective-[1000px] flip card, front bg-surface / back bg-primary-light/40,
 // border-2 border-border shadow-[0_4px_0_var(--color-border)], controls bg-neutral.
+// FSRS review (grade buttons + due-first order) is a Bimo addition on top
+// of the capture: the captured tab had no grading UI at all.
+
+// FSRS: review due cards first — never-reviewed, then overdue, then
+// not-yet-due ordered by next review time.
+function sortDueFirst(cards: any[]): any[] {
+  const now = Date.now();
+  const rank = (c: any): [number, number] => {
+    const st = parseStoredState(c.fsrs_state);
+    if (!st) return [0, 0];
+    const due = Date.parse(st.nextReview);
+    if (!Number.isFinite(due)) return [0, 0];
+    return due <= now ? [1, due] : [2, due];
+  };
+  return [...cards].sort((a, b) => {
+    const [ra, ta] = rank(a);
+    const [rb, tb] = rank(b);
+    return ra - rb || ta - tb;
+  });
+}
+
 function FlashcardTab({ noteId }: { noteId: string }) {
   const [cards, setCards] = useState<any[]>([]);
   const [flipped, setFlipped] = useState(false);
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
+  const [grading, setGrading] = useState(false);
   const [currentCard, setCurrentCard] = useState(0);
 
   async function loadCards() {
@@ -1175,7 +1213,7 @@ function FlashcardTab({ noteId }: { noteId: string }) {
     try {
       const res = await fetch(`/api/v1/notes/${noteId}/flashcards`);
       const d = await res.json();
-      setCards(d.data || []);
+      setCards(sortDueFirst(d.data || []));
     } catch {} finally { setLoading(false); }
   }
   useEffect(() => { loadCards(); }, [noteId]);
@@ -1209,6 +1247,23 @@ function FlashcardTab({ noteId }: { noteId: string }) {
   // Single-card-per-screen flip view — COPY PASTE classes from tab-flashcard.html
   const card = cards[currentCard];
   const total = cards.length;
+
+  // FSRS review: grade the visible card (Lupa/Susah/Bisa/Gampang →
+  // Again/Hard/Good/Easy) via PATCH /flashcards/{id}, then advance.
+  async function review(gradeLabel: 'Lupa' | 'Susah' | 'Bisa' | 'Gampang') {
+    if (grading) return;
+    setGrading(true);
+    try {
+      const d: any = await updateFlashcard(card.id, { grade: gradeLabel });
+      const st = parseStoredState(d?.data?.fsrs_state ?? d?.fsrs_state);
+      toast.success(st ? `Dijadwalkan ulang: lagi ${describeInterval(st)}.` : 'Penilaian tersimpan.');
+      setFlipped(false);
+      if (currentCard < total - 1) setCurrentCard((prev) => prev + 1);
+      else { setCurrentCard(0); loadCards(); }
+    } catch {
+      toast.error('Gagal menyimpan penilaian');
+    } finally { setGrading(false); }
+  }
 
   return (
     <div className="mx-auto w-full max-w-[1120px] px-[clamp(28px,5vw,72px)] pb-20 pt-8 max-lg:px-5 max-lg:pb-[72px]">
@@ -1260,6 +1315,28 @@ function FlashcardTab({ noteId }: { noteId: string }) {
                   Next<svg font-size="16" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="inline-block shrink-0"><path d="M10.84 3.13a.5.5 0 0 0-.68.74l6.17 5.63H2.5a.5.5 0 0 0 0 1h13.83l-6.17 5.63a.5.5 0 0 0 .68.74l6.91-6.32a.75.75 0 0 0 0-1.1l-6.91-6.32Z" /></svg>
                 </button>
               </div>
+
+              {/* FSRS grade buttons — Bimo addition (not in the 1:1 capture):
+                  shown once the answer is visible; grades the card and
+                  schedules the next review. */}
+              {flipped && (
+                <div className="mt-1">
+                  <p className="mb-2 text-center text-xs font-medium text-text-muted">Seberapa ingat kamu?</p>
+                  <div className="grid grid-cols-4 gap-2">
+                    {([
+                      ['Lupa', 'bg-red-500/15 text-red-600 hover:bg-red-500/25 dark:text-red-400'],
+                      ['Susah', 'bg-amber-500/15 text-amber-600 hover:bg-amber-500/25 dark:text-amber-400'],
+                      ['Bisa', 'bg-green-500/15 text-green-600 hover:bg-green-500/25 dark:text-green-400'],
+                      ['Gampang', 'bg-sky-500/15 text-sky-600 hover:bg-sky-500/25 dark:text-sky-400'],
+                    ] as const).map(([label, cls]) => (
+                      <button key={label} type="button" disabled={grading} onClick={() => review(label)}
+                        className={`inline-flex h-11 items-center justify-center rounded-xl px-2 font-heading text-sm font-bold transition-all disabled:opacity-50 ${cls}`}>
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>

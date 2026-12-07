@@ -9,12 +9,13 @@
 import { NextRequest } from 'next/server';
 import { ensureDevUser, setDevUserCookie, success, error, notFound, forbidden } from '@/lib/learning';
 import { db } from '@/lib/db';
+import type { ChapterRow, StudyDocumentRow, StudyNoteRow, SubjectRow } from '@/lib/prisma-types';
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const user = await ensureDevUser(req);
   const { id } = await params;
 
-  const note = await db.studyNote.findUnique({
+  const note: (StudyNoteRow & { subject: SubjectRow | null; chapters: ChapterRow[] }) | null = await db.studyNote.findUnique({
     where: { id },
     include: {
       subject: true,
@@ -26,7 +27,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
 
   // Get file metadata
   const fileIds: string[] = JSON.parse(note.fileIdsJson || '[]');
-  const files = fileIds.length > 0 ? await db.studyDocument.findMany({ where: { id: { in: fileIds } } }) : [];
+  const files: StudyDocumentRow[] = fileIds.length > 0 ? await db.studyDocument.findMany({ where: { id: { in: fileIds } } }) : [];
 
   return setDevUserCookie(success({
     id: note.id,

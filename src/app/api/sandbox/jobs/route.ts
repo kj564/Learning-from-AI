@@ -10,6 +10,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import type { SandboxJobRow } from '@/lib/prisma-types';
 
 export async function GET(req: NextRequest) {
   const url = new URL(req.url);
@@ -21,7 +22,7 @@ export async function GET(req: NextRequest) {
   if (workspaceId) where.workspaceId = workspaceId;
   if (status) where.status = status;
 
-  const jobs = await db.sandboxJob.findMany({
+  const jobs: SandboxJobRow[] = await db.sandboxJob.findMany({
     where,
     orderBy: { createdAt: 'desc' },
     take: limit,

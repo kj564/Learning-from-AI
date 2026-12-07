@@ -27,7 +27,6 @@ export default function Markdown({ content, streaming }: MarkdownProps) {
           // react-markdown v10 removed the `inline` prop on `code`. Detect
           // fenced (block) code by the `className` containing `language-` OR
           // the text containing a newline. Anything else is inline code.
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           code(props: any) {
             const { className, children, node, ...rest } = props;
             const text = String(children ?? '');

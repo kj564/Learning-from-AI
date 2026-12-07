@@ -252,7 +252,7 @@ async function runInDocker(
       // Pass stdin if provided (for bash code).
       ...({ input: stdin } as any),
     } as any);
-    return { stdout: stdout || '', stderr: stderr || '', exitCode: 0 };
+    return { stdout: stdout?.toString() || '', stderr: stderr?.toString() || '', exitCode: 0 };
   } catch (e: any) {
     if (e.killed || e.signal === 'SIGTERM' || e.signal === 'SIGKILL') {
       throw new Error(`TIMEOUT: container killed after ${LIMITS.timeoutMs}ms`);
@@ -372,7 +372,7 @@ async function executeJob(req: JobRequest): Promise<Job> {
   } catch (e: any) {
     job.errorMessage = e.message || String(e);
     job.status = e.message?.startsWith('TIMEOUT') ? 'TIMEOUT' : 'FAILED';
-    job.stderr = job.errorMessage;
+    job.stderr = job.errorMessage ?? '';
   } finally {
     job.finishedAt = Date.now();
   }
