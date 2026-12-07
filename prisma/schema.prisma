@@ -527,6 +527,7 @@ model ChatSession {
   id        String   @id @default(cuid())
   noteId    String
   note      StudyNote @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  title     String   @default("Percakapan Baru")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -1006,4 +1007,54 @@ model ExperimentAssignment {
 
   @@unique([testKey, unitId])
   @@index([testKey])
+}
+
+// === Podcast (per pelajarin RECON-DEEP-v13 source: types/podcast.ts) ===
+model Podcast {
+  id              String   @id @default(cuid())
+  noteId          String
+  userId          String
+  // Two hosts from: pai, kiko, bolu, meli
+  host1           String   @default("pai")
+  host2           String   @default("kiko")
+  prompt          String   @default("")     // user's style prompt
+  lengthMinutes   Int      @default(3)       // 3 or 7
+  language        String   @default("id")    // id | en
+  style           String   @default("podcast") // podcast | skit
+  voiceLanguage   String?                     // id | en | auto
+  format          String?                     // deep_dive | brief
+  status          String   @default("queued") // queued | scripting | synthesizing | ready | failed
+  durationSeconds Int?
+  errorCode       String?
+  // Turns JSON: [{idx, host, text, start_seconds, duration_seconds, chapter_idx}]
+  turnsJson      String   @default("[]")
+  // Segments audio URLs JSON: [{idx, url}]
+  segmentsJson   String   @default("[]")
+  progress       Int      @default(0)        // 0-100
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  interruptions  PodcastInterruption[]
+
+  @@index([noteId])
+  @@index([userId])
+  @@index([status])
+}
+
+model PodcastInterruption {
+  id              String   @id @default(cuid())
+  podcastId       String
+  podcast         Podcast  @relation(fields: [podcastId], references: [id], onDelete: Cascade)
+  // Listener question
+  question        String
+  atSeconds       Int      @default(0)
+  // AI answer (in host voice)
+  answer          String?
+  answerAudioUrl  String?
+  answerDuration  Int?
+  status          String   @default("thinking") // thinking | ready | failed
+  errorCode       String?
+  createdAt       DateTime @default(now())
+
+  @@index([podcastId])
 }
