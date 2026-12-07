@@ -1,5 +1,0 @@
-:3000 {
-	# Proxy ke LibreChat client (Vite dev)
-	reverse_proxy /api/* localhost:3080
-	reverse_proxy localhost:5173
-}
