@@ -449,6 +449,11 @@ export function BimoApp() {
           )}
         </nav>
         <span className="flex-1" />
+        {/* MABAR pill — per pelajarin capture: gamepad icon + gray pill */}
+        <a title="MABAR" aria-label="MABAR" className="relative inline-flex h-9 flex-none items-center justify-center gap-1.5 overflow-hidden rounded-full px-3.5 font-body text-sm font-semibold text-text-muted transition-[box-shadow,transform,background-color] active:translate-y-0.5 max-sm:px-2.5 bg-surface-tertiary border border-border opacity-70 hover:opacity-100" href="#" onClick={(e) => e.preventDefault()}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><line x1="6" y1="11" x2="10" y2="11"/><line x1="8" y1="9" x2="8" y2="13"/><line x1="15" y1="12" x2="15.01" y2="12"/><line x1="18" y1="10" x2="18.01" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.412-1.106A2 2 0 0 1 9.63 16h4.74a2 2 0 0 1 1.218.894L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg>
+          <span className="whitespace-nowrap max-sm:hidden">MABAR</span>
+        </a>
         <a title="Become a Creator" aria-label="Become a Creator" className="relative inline-flex h-9 flex-none items-center justify-center gap-2 overflow-hidden rounded-full px-4 font-body text-sm font-semibold text-text-inverse transition-[box-shadow,transform,background-color] active:translate-y-0.5 max-sm:px-3 bg-[linear-gradient(90deg,var(--color-pill-affiliate-from),var(--color-pill-affiliate-to))] shadow-[0_4px_0_var(--color-pill-affiliate-shadow)] hover:brightness-105 active:shadow-[0_2px_0_var(--color-pill-affiliate-shadow)]" href="#" onClick={(e) => e.preventDefault()}>
           <svg font-size="14" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="inline-block size-[18px] shrink-0"><path d="M9.1 2.9a1 1 0 0 1 1.8 0l1.93 3.91 4.31.63a1 1 0 0 1 .56 1.7l-3.12 3.05.73 4.3a1 1 0 0 1-1.45 1.05L10 15.51l-3.86 2.03a1 1 0 0 1-1.45-1.05l.74-4.3L2.3 9.14a1 1 0 0 1 .56-1.7l4.31-.63L9.1 2.9Z" /></svg>
           <span className="grid text-center whitespace-nowrap max-sm:hidden"><span className="col-start-1 row-start-1 invisible">Affiliate</span><span className="col-start-1 row-start-1">Become a Creator</span></span>
@@ -656,8 +661,41 @@ function BimoDashboard({ notes, usage, onNoteClick, onNoteCreated }: { notes: No
       <section className="mb-7 mt-[clamp(24px,6vh,64px)] flex items-center justify-center gap-2 text-left max-sm:flex-col max-sm:gap-0 max-sm:text-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img sizes="132px" alt="" aria-hidden="true" decoding="async" className="object-contain pointer-events-none size-[132px] flex-none max-sm:size-[104px]" srcSet="/assets/yoyo-CLVpPPxW.webp 288w, /assets/yoyo-576-Mwnvh0Dn.webp 576w" src="/assets/yoyo-CLVpPPxW.webp" />
-        <h1 className="text-balance font-heading text-[clamp(28px,4.4vw,42px)] font-bold leading-[1.15] tracking-[-0.01em] text-text-primary">What do you want to learn today?</h1>
+        <h1 className="text-balance font-heading text-[clamp(28px,4.4vw,42px)] font-bold leading-[1.15] tracking-[-0.01em] text-text-primary">What do you want to learn?</h1>
       </section>
+      {/* Right-side promo cards — per pelajarin capture: MABAR + MAX tiles */}
+      <div className="pointer-events-none absolute right-6 top-20 z-10 hidden flex-col gap-3 lg:flex" aria-hidden="true">
+        {/* MABAR promo — compact banner with mascot */}
+        <a href="#" onClick={(e) => e.preventDefault()} className="pointer-events-auto block w-[280px] overflow-hidden rounded-[18px] border-2 border-[#7a2433] bg-[linear-gradient(135deg,#3b0a14_0%,#7a2433_100%)] p-3 text-left shadow-[0_4px_0_#3b0a14] transition-transform hover:-translate-y-0.5">
+          <div className="flex items-center gap-2">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/assets/yoyo-CLVpPPxW.webp" alt="" className="size-12 flex-none object-contain" />
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <span className="font-heading text-sm font-bold text-white">MABAR</span>
+                <span className="rounded-full bg-[#ff5577] px-1.5 py-0.5 text-[9px] font-bold text-white">NEW</span>
+              </div>
+              <p className="text-[11px] leading-snug text-white/80">Play a quiz with friends</p>
+            </div>
+          </div>
+          <div className="mt-2 inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white">▶ Start</div>
+        </a>
+        {/* MAX promo — compact banner with mascot */}
+        <a href="#" onClick={(e) => e.preventDefault()} className="pointer-events-auto block w-[280px] overflow-hidden rounded-[18px] border-2 border-[#1B1D4D] bg-[linear-gradient(115deg,#1B1D4D_0%,#2A2D6B_45%,#7B61FF_100%)] p-3 text-left shadow-[0_4px_0_#0F1030] transition-transform hover:-translate-y-0.5">
+          <div className="flex items-center gap-2">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/assets/yoyo-CLVpPPxW.webp" alt="" className="size-12 flex-none object-contain" />
+            <div className="min-w-0">
+              <span className="font-body text-2xl font-black tracking-[-0.05em] text-[#FFC700]">MAX</span>
+              <p className="text-[11px] leading-snug text-white/80">Try every feature in Max</p>
+            </div>
+          </div>
+          <div className="mt-2 flex items-center justify-between">
+            <span className="text-xs font-semibold text-white">See Max →</span>
+            <span className="rounded-full bg-[#FFC700] px-2 py-0.5 text-[10px] font-bold text-[#1B1D4D]">3× allowance</span>
+          </div>
+        </a>
+      </div>
       {/* Upload box — COPY PASTE 1:1 from pelajarin.ai */}
       <section className="mx-auto mb-12 max-w-[760px] rounded-2xl border-2 bg-surface px-[18px] pb-3.5 pt-[18px] transition-[border-color,box-shadow] border-border focus-within:border-primary focus-within:shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-primary)_18%,transparent)]">
         <div className="relative">
@@ -665,18 +703,20 @@ function BimoDashboard({ notes, usage, onNoteClick, onNoteCreated }: { notes: No
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleCreateNote(); } }}
-            placeholder="Teach me the basics of microeconomics"
+            placeholder="Summarise the chapter about World War II"
             className="min-h-[52px] w-full resize-none border-none bg-transparent px-0.5 py-1 font-body text-[17px] leading-normal text-text-primary outline-none placeholder:text-text-muted"
             rows={1}
             aria-label="What would you like to learn?"
           />
         </div>
         <div className="mt-1 flex flex-wrap items-center gap-2">
-          <button className="inline-flex items-center gap-1.5 rounded-full bg-surface-tertiary px-3.5 py-1.5 font-body text-[13px] font-semibold transition-colors hover:bg-border text-success-dark" type="button"><Mic size={18} className="shrink-0" />Record</button>
-          <button onClick={() => fileInputRef.current?.click()} disabled={uploading} className="inline-flex items-center gap-1.5 rounded-full bg-surface-tertiary px-3.5 py-1.5 font-body text-[13px] font-semibold transition-colors hover:bg-border text-secondary-dark disabled:opacity-50" type="button"><Upload size={18} className="shrink-0" />{uploading ? 'Uploading...' : 'Upload'}</button>
-          <button className="inline-flex items-center gap-1.5 rounded-full bg-surface-tertiary px-3.5 py-1.5 font-body text-[13px] font-semibold transition-colors hover:bg-border text-error" type="button"><Video size={18} className="shrink-0" />YouTube</button>
+          <button className="inline-flex items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--color-success)_10%,var(--color-surface-tertiary))] px-3.5 py-1.5 font-body text-[13px] font-semibold transition-colors hover:bg-[color-mix(in_srgb,var(--color-success)_15%,var(--color-surface-tertiary))] text-success-dark" type="button"><Mic size={18} className="shrink-0" />Record</button>
+          <button onClick={() => fileInputRef.current?.click()} disabled={uploading} className="inline-flex items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--color-secondary)_10%,var(--color-surface-tertiary))] px-3.5 py-1.5 font-body text-[13px] font-semibold transition-colors hover:bg-[color-mix(in_srgb,var(--color-secondary)_15%,var(--color-surface-tertiary))] text-secondary-dark disabled:opacity-50" type="button"><Upload size={18} className="shrink-0" />{uploading ? 'Uploading...' : 'Upload'}</button>
+          <button className="inline-flex items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--color-error)_10%,var(--color-surface-tertiary))] px-3.5 py-1.5 font-body text-[13px] font-semibold transition-colors hover:bg-[color-mix(in_srgb,var(--color-error)_15%,var(--color-surface-tertiary))] text-error" type="button"><Video size={18} className="shrink-0" />YouTube</button>
           <span className="flex-1" />
-          <button onClick={handleCreateNote} type="button" aria-label="Send" disabled={uploading} className="grid size-11 flex-none place-items-center rounded-full transition-[transform,box-shadow,background-color] bg-primary-light text-primary"><Send size={20} className="shrink-0" /></button>
+          <button onClick={handleCreateNote} type="button" aria-label="Send" disabled={uploading} className="grid size-11 flex-none place-items-center rounded-full transition-[transform,box-shadow,background-color] bg-primary-light text-primary">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
+          </button>
         </div>
       </section>
       {/* Keep learning banner — COPY PASTE 1:1 from pelajarin.ai */}
@@ -690,7 +730,7 @@ function BimoDashboard({ notes, usage, onNoteClick, onNoteCreated }: { notes: No
             </svg>
           </div>
           <span className="truncate text-sm font-semibold">{notes[0].title}</span>
-          <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-primary-light px-4 py-2 text-sm font-semibold text-primary">Keep learning <ChevronRight size={18} className="shrink-0" /></span>
+          <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-primary">Keep learning →</span>
         </a>
       )}
       {/* Notes section — COPY PASTE 1:1 from pelajarin.ai dashboard.html */}
