@@ -134,7 +134,7 @@ README.md.new
 # Script capture riset (dipindah ke docs/archive/capture-scripts/)
 pjr-*.sh
 rea-full.sh
-# TODO: public/pelajarin-assets/ masih ter-track karena dipakai layout/globals/BimoApp.
-# Jangan di-deploy. Setelah diganti aset sendiri, hapus dari tracking dan
-# aktifkan baris di bawah ini:
-# public/pelajarin-assets/
+# Captured pelajarin.ai frontend assets — tidak lagi dipakai (diganti Google
+# Fonts + aset SVG sendiri, item P1/6). Folder dikeluarkan dari tracking
+# dan tidak boleh di-deploy.
+public/pelajarin-assets/

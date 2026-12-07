@@ -420,9 +420,9 @@ export function BimoApp() {
       <header data-mode-header="true" className="sticky top-0 z-50 flex h-16 items-center gap-3 bg-[color-mix(in_srgb,var(--color-surface)_82%,transparent)] px-[clamp(16px,3vw,28px)] backdrop-blur-2xl max-lg:gap-2 max-lg:px-4">
         <a className="flex flex-none items-center gap-2" aria-label="bimo.ai" href="#" onClick={(e) => { e.preventDefault(); setView('dashboard'); setActiveNote(null); }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img alt="" className="block size-8 object-contain dark:hidden" src="/pelajarin-assets/img/logo-light.png" />
+          <img alt="" className="block size-8 object-contain dark:hidden" src="/bimo-mark.svg" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img alt="" className="hidden size-8 object-contain dark:block" src="/pelajarin-assets/img/logo-dark.png" />
+          <img alt="" className="hidden size-8 object-contain dark:block" src="/bimo-mark.svg" />
           <span className="font-heading text-xl font-bold leading-none tracking-tight text-text-primary max-sm:hidden">bimo.ai</span>
         </a>
         <button type="button" title="Classic" aria-label="Classic" className="group inline-flex h-8 flex-none items-center rounded-full border border-border px-1.5 font-body text-xs font-semibold text-text-secondary transition-colors hover:border-text-secondary hover:text-text-primary">
@@ -698,8 +698,8 @@ function BimoDashboard({ notes, usage, onNoteClick, onNoteCreated }: { notes: No
                     loading="lazy"
                     decoding="async"
                     className="size-full object-cover object-top"
-                    src={(n as any).has_document ? `/api/v1/documents/${(n as any).file_ids[0]}/cover` : '/pelajarin-assets/img/pai-head.png'}
-                    onError={(e) => { (e.target as HTMLImageElement).src = '/pelajarin-assets/img/pai-head.png'; }}
+                    src={(n as any).has_document ? `/api/v1/documents/${(n as any).file_ids[0]}/cover` : '/bimo-cover.svg'}
+                    onError={(e) => { (e.target as HTMLImageElement).src = '/bimo-cover.svg'; }}
                   />
                 </div>
                 {/* PDF badge — COPY PASTE: absolute left-2.5 top-2.5 rounded-lg bg-white px-2.5 py-1 */}
@@ -780,12 +780,12 @@ function BimoNoteDetail({ note, activeTab, usage, onUpgrade, onBack }: { note: N
 // SVG journey-path connects islands with dotted lines.
 // First chapter: <a> (clickable) + green check badge. Rest: <div> + lock badge + grayscale filter.
 const BROMO_ISLANDS = [
-  '/pelajarin-assets/img/bromo-01-CeLXIM2X.webp',
-  '/pelajarin-assets/img/bromo-07-Q2mrRcas.webp',
-  '/pelajarin-assets/img/bromo-13-CLYdEMAj.webp',
-  '/pelajarin-assets/img/bromo-18-DfKN9Si-.webp',
-  '/pelajarin-assets/img/bromo-24-DTjGE7XZ.webp',
-  '/pelajarin-assets/img/bromo-30-CszJu1cD.webp',
+  '/bimo-island-1.svg',
+  '/bimo-island-2.svg',
+  '/bimo-island-3.svg',
+  '/bimo-island-4.svg',
+  '/bimo-island-5.svg',
+  '/bimo-island-6.svg',
 ];
 // Themed location names per chapter (from auth capture — Bromo Expedition theme)
 const BROMO_LOCATIONS = ['Gapura Tengger', 'Seruni Point', 'Lautan pasir', 'Warung kawah', 'Pos tangga', 'Kawah Bromo · 2,329 m'];
@@ -915,7 +915,7 @@ function BelajarTab({ note, onUpgrade, onBack }: { note: any; onUpgrade: () => v
         ) : (
           <div className="text-center py-12 rounded-2xl border-2 border-app">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/pelajarin-assets/img/pai-thinking.png" alt="" width={64} height={64} className="mx-auto mb-2" style={{ objectFit: 'contain', opacity: 0.7 }} />
+            <img src="/bimo-mascot.svg" alt="" width={64} height={64} className="mx-auto mb-2" style={{ objectFit: 'contain', opacity: 0.7 }} />
             <p className="text-sm text-muted">Catatan belum diproses. Upload materi untuk mulai belajar!</p>
           </div>
         )}
