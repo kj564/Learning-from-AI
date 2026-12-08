@@ -93,6 +93,9 @@ export async function POST(req: NextRequest) {
   await incrementUsage(user.id, 'notesUsed');
 
   const freshNote = await db.studyNote.findUnique({ where: { id: note.id }, include: { subject: true } });
+  if (!freshNote) {
+    return error('NOT_FOUND', 'Note not found after creation', 404);
+  }
 
   const response = success({
     id: freshNote.id,

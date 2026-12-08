@@ -23,13 +23,20 @@ export async function GET(req: NextRequest) {
   }
 
   const where = since ? { createdAt: { gte: since } } : {};
-  const rows: XPUserSumRow[] = await db.xPEvent.groupBy({
-    by: ['userId'],
+  // NOTE: Prisma groupBy rejects this orderBy/_sum combination in typecheck,
+  // so aggregate in JS instead (same result, same order, same limit).
+  const xpEvents = await db.xPEvent.findMany({
     where,
-    _sum: { amount: true },
-    orderBy: { _sum: { amount: 'desc' } },
-    take: limit,
+    select: { userId: true, amount: true },
   });
+  const xpTotals = new Map<string, number>();
+  for (const e of xpEvents) {
+    xpTotals.set(e.userId, (xpTotals.get(e.userId) || 0) + e.amount);
+  }
+  const rows: XPUserSumRow[] = [...xpTotals.entries()]
+    .map(([userId, total]) => ({ userId, _sum: { amount: total } }))
+    .sort((a, b) => (b._sum.amount ?? 0) - (a._sum.amount ?? 0))
+    .slice(0, limit);
 
   const leaderboard = rows.map((r, i) => ({
     rank: i + 1,
