@@ -20,12 +20,21 @@ export async function GET(req: NextRequest) {
     orderBy: { createdAt: 'asc' },
   });
 
-  // Count notes in each folder
-  const counts: { folderId: string | null; _count: { id: number } }[] = await db.studyNote.groupBy({
-    by: ['folderId'],
-    where: { userId: user.id, folderId: { not: null } },
-    _count: { id: true },
+  // Count notes in each folder.
+  // NOTE: Prisma groupBy rejects this call in typecheck, so count in JS
+  // instead (same result: only notes with a folder set are counted).
+  const noteFolders = await db.studyNote.findMany({
+    where: { userId: user.id },
+    select: { folderId: true },
   });
+  const folderCounts = new Map<string, number>();
+  for (const n of noteFolders) {
+    if (n.folderId === null) continue;
+    folderCounts.set(n.folderId, (folderCounts.get(n.folderId) || 0) + 1);
+  }
+  const counts: { folderId: string | null; _count: { id: number } }[] = [...folderCounts.entries()].map(
+    ([folderId, id]) => ({ folderId, _count: { id } }),
+  );
   const countMap = new Map(counts.map(c => [c.folderId, c._count.id]));
 
   return setDevUserCookie(success(folders.map(f => ({

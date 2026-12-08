@@ -23,12 +23,19 @@ export async function GET(req: NextRequest) {
   const league = LEAGUES.find(l => totalXp >= l.min_xp && totalXp < l.max_xp) || LEAGUES[0];
   const { level } = calcLevel(totalXp);
 
-  // Find users in the same league, ordered by XP
-  const allUsersXp: XPUserSumRow[] = await db.xPEvent.groupBy({
-    by: ['userId'],
-    _sum: { amount: true },
-    orderBy: { _sum: { amount: 'desc' } },
+  // Find users in the same league, ordered by XP.
+  // NOTE: Prisma groupBy rejects this orderBy/_sum combination in typecheck,
+  // so aggregate in JS instead (XP events are few; same result, same order).
+  const xpEvents = await db.xPEvent.findMany({
+    select: { userId: true, amount: true },
   });
+  const xpTotals = new Map<string, number>();
+  for (const e of xpEvents) {
+    xpTotals.set(e.userId, (xpTotals.get(e.userId) || 0) + e.amount);
+  }
+  const allUsersXp: XPUserSumRow[] = [...xpTotals.entries()]
+    .map(([userId, total]) => ({ userId, _sum: { amount: total } }))
+    .sort((a, b) => (b._sum.amount ?? 0) - (a._sum.amount ?? 0));
   const leagueUsers = allUsersXp
     .filter(u => {
       const xp = u._sum.amount || 0;
